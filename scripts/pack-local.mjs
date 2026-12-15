@@ -6,14 +6,15 @@ Licensed under the Business Source License 1.1
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { npmInvocation } from './npm-invocation.mjs';
 
 const rootDir = process.cwd();
-const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 const npmCacheDir = path.join(rootDir, '.npm-cache');
 
 await fs.mkdir(npmCacheDir, { recursive: true });
 
-const child = spawn(npmCommand, ['pack'], {
+const { command, args } = npmInvocation(['pack']);
+const child = spawn(command, args, {
   cwd: rootDir,
   stdio: 'inherit',
   env: {

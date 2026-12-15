@@ -6,13 +6,16 @@ Licensed under the Business Source License 1.1
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { readAndValidateFeaturesManifest } from './features-manifest.mjs';
 
 const rootDir = process.cwd();
 const srcDir = path.join(rootDir, 'src');
 const distDir = path.join(rootDir, 'dist');
 const watchMode = process.argv.includes('--watch');
-const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+// tsc's JS entry point, run with the current Node binary: Windows cannot spawn `npm.cmd`/`tsc.cmd`
+// without a shell since Node's CVE-2024-27980 fix (`spawn EINVAL`).
+const tscEntryPath = createRequire(import.meta.url).resolve('typescript/bin/tsc');
 
 async function removeDist() {
   await fs.rm(distDir, { recursive: true, force: true });
@@ -58,15 +61,8 @@ async function copyStaticAssets() {
 
 function runTsc() {
   return new Promise((resolve, reject) => {
-    const args = [
-      'exec',
-      'tsc',
-      '--',
-      '--project',
-      'tsconfig.json',
-      ...(watchMode ? ['--watch'] : []),
-    ];
-    const child = spawn(npmCommand, args, {
+    const args = [tscEntryPath, '--project', 'tsconfig.json', ...(watchMode ? ['--watch'] : [])];
+    const child = spawn(process.execPath, args, {
       cwd: rootDir,
       stdio: 'inherit',
     });
