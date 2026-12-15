@@ -1,0 +1,103 @@
+---
+/*
+Copyright (c) 2026 Nauel Gómez Gamero
+Licensed under the Business Source License 1.1
+*/
+
+// POST /cms/preview — renders the editor's UNSAVED state with the consumer's real Layout and blocks
+// (spec live-preview, ADR-0043). It lives outside routes/admin on purpose: admin pages are shells
+// that cannot authenticate and so ship no data (ADR-0037), whereas this route authenticates every
+// request with the same credential as /cms/api/* and only then reads the stores.
+
+import { getAuth } from '../api/handlers/auth-core.js';
+import { getDefaultLocale, loadLanguages, loadSite } from '../api/data.js';
+import { normalizeLocaleCode } from '../utils/localization.js';
+import { PREVIEW_MAX_BODY_BYTES, parsePreviewRequest } from '../utils/preview-request.js';
+import { setPreviewContext } from '../utils/preview-context.js';
+import { buildLocalizedPath, slugToPath } from '../utils/slug.js';
+import PageView from './PageView.astro';
+import type { PageLocaleView } from '../types/index.js';
+
+export const prerender = false;
+
+// No `process.env.ASTRO_BLOCKS_PROJECT_ROOT` assignment here, unlike page.astro: this route must
+// read exactly the stores the /cms/api/* route that authenticates it reads, so it resolves the
+// project root the same way the API does (data.ts: process.env, then cwd).
+
+/**
+ * Builds a bodyless response: a refused preview must never carry a render.
+ *
+ * @param status - The HTTP status code.
+ * @returns The empty, uncacheable response.
+ */
+function emptyResponse(status: number): Response {
+  return new Response(null, { status, headers: { 'Cache-Control': 'no-store' } });
+}
+
+/**
+ * Reads the request body as text, refusing it once it is larger than the preview limit.
+ *
+ * @param request - The incoming request.
+ * @returns The body text, or `null` when it exceeds `PREVIEW_MAX_BODY_BYTES`.
+ */
+async function readBoundedBody(request: Request): Promise<string | null> {
+  const declaredLength = Number(request.headers.get('content-length') ?? '0');
+  if (declaredLength > PREVIEW_MAX_BODY_BYTES) return null;
+  const text = await request.text();
+  return new TextEncoder().encode(text).byteLength > PREVIEW_MAX_BODY_BYTES ? null : text;
+}
+
+/**
+ * Parses JSON without throwing.
+ *
+ * @param text - The raw body.
+ * @returns The parsed value, or `undefined` when the text is not JSON.
+ */
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
+if (Astro.request.method !== 'POST') return emptyResponse(405);
+if (!(await getAuth(Astro.request))) return emptyResponse(401);
+
+const bodyText = await readBoundedBody(Astro.request);
+if (bodyText === null) return emptyResponse(413);
+
+const parsed = parsePreviewRequest(parseJson(bodyText));
+if (!parsed.ok || parsed.request.kind !== 'page') return emptyResponse(400);
+
+const [site, languagesData] = await Promise.all([loadSite(), loadLanguages()]);
+const defaultLocale = getDefaultLocale(languagesData);
+const enabledLocales = languagesData.languages
+  .filter((language) => language.enabled !== false)
+  .map((language) => normalizeLocaleCode(language.code));
+const locale = normalizeLocaleCode(parsed.request.locale);
+if (!enabledLocales.includes(locale)) return emptyResponse(400);
+
+const { page: payload } = parsed.request;
+const view: PageLocaleView = {
+  id: 'preview',
+  locale,
+  title: payload.title,
+  slug: payload.slug,
+  status: 'draft',
+  indexable: payload.indexable,
+  seo: payload.seo,
+  blocks: payload.blocks,
+};
+const i18n = {
+  locale,
+  defaultLocale,
+  alternates: [{ locale, path: slugToPath(buildLocalizedPath(payload.slug, locale, defaultLocale)) }],
+};
+
+setPreviewContext(Astro.locals, { locale });
+Astro.cache.set(false);
+Astro.response.headers.set('Cache-Control', 'no-store');
+---
+
+<PageView page={view} locale={locale} defaultLocale={defaultLocale} enabledLocales={enabledLocales} site={site} i18n={i18n} showUnknownBlocks />

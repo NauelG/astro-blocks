@@ -32,15 +32,19 @@ sin cambio de comportamiento: la suite e2e pública existente es la red.
 
 ## 2. Ruta `POST /cms/preview`
 
-`src/routes/admin/preview.astro`, inyectada como `/cms/preview`, `prerender = false` (como toda ruta
-de admin; funciona igual con `publicRendering: 'static'`).
+`src/routes/preview.astro`, inyectada como `/cms/preview`, `prerender = false` (funciona igual con
+`publicRendering: 'static'`). Vive **fuera** de `routes/admin/`: las páginas de admin son shells que no
+pueden autenticar y no cargan datos (ADR-0037, `tests/admin-ssr-no-data-guard.test.js`); esta ruta sí
+autentica y solo después lee los stores. Tampoco reescribe `process.env.ASTRO_BLOCKS_PROJECT_ROOT`
+como hace `page.astro`: debe leer exactamente los stores que lee la API que la autentica.
 
 Orden de la ruta:
 
 1. **Método.** Solo `POST`; cualquier otro → `405`.
 2. **Auth.** `getAuth(Astro.request)` — la misma función que el catchall. El editor llama con
    `fetch` y la cabecera `Authorization: Bearer`, así que no hace falta cookie ni token en el cuerpo.
-   Sin auth válida → `401`, cuerpo vacío. Con `jwtSecretMisconfigured()` → `503`, igual que la API.
+   Sin auth válida → `401`, cuerpo vacío. Con el secreto JWT mal configurado `getAuth` ya devuelve
+   `null`, así que también es `401`, igual que `/cms/api/*`.
 3. **Cuerpo.** `Content-Type: application/json` (evita el origin-check de Astro detrás de proxy,
    CONTEXT §7) y tope de **1 MiB** → `413`. Se parsea con `parsePreviewRequest` (puro, en
    `src/utils/preview-request.ts`), que devuelve un resultado tipado o un error → `400`:
@@ -56,7 +60,8 @@ Orden de la ruta:
    schema: un bloque a medio rellenar es el caso normal mientras se edita. Solo se exige la forma
    (`blocks` array de `{ type: string, props: object }`).
 4. **Caché.** `Astro.cache.set(false)` y `Cache-Control: no-store`.
-5. **Contexto de preview.** Se escribe `Astro.locals.astroBlocksPreview = { locale, globalBlockOverride? }`.
+5. **Contexto de preview.** `setPreviewContext(Astro.locals, { locale, globalBlockOverride? })`
+   (`src/utils/preview-context.ts`).
 6. **Render.**
    - `kind: 'page'` → `PageView` con el payload.
    - `kind: 'global-block'` → carga la página `pageId` (o la home del idioma) **de disco, en
@@ -66,7 +71,7 @@ Orden de la ruta:
 
 ## 3. `GlobalBlock` lee el contexto de preview
 
-`GlobalBlock.astro` consulta `Astro.locals.astroBlocksPreview` (se propaga a todo el árbol de la
+`GlobalBlock.astro` consulta `getPreviewContext(Astro.locals)` (se propaga a todo el árbol de la
 petición, incluido el `Layout` del consumidor):
 
 - **Idioma:** si hay contexto de preview, usa su `locale` en vez de inferirlo de la URL (que en la
@@ -74,7 +79,8 @@ petición, incluido el `Layout` del consumidor):
 - **Override:** si `globalBlockOverride.slug === slug`, usa sus `props` en lugar de las guardadas.
 
 Fuera de la preview `Astro.locals.astroBlocksPreview` no existe y el comportamiento es idéntico al
-actual. El tipo se declara en `src/types` ampliando `App.Locals`.
+actual. El acceso va por un getter/setter tipado en `src/utils/preview-context.ts` en lugar de
+ampliar el tipo global `App.Locals`: no toca tipos ambientales del consumidor y se prueba en Node.
 
 ## 4. Cliente: controlador de preview compartido
 

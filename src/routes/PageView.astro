@@ -29,9 +29,11 @@ interface Props {
   enabledLocales: string[];
   site: Site;
   i18n?: PageI18n;
+  /** Paint unknown block types as a visible fallback; defaults to dev only. The preview always does. */
+  showUnknownBlocks?: boolean;
 }
 
-const { page, locale, defaultLocale, enabledLocales, site, i18n } = Astro.props;
+const { page, locale, defaultLocale, enabledLocales, site, i18n, showUnknownBlocks = import.meta.env.DEV } = Astro.props;
 
 const localeKeys = new Set(enabledLocales.map((entry) => normalizeLocaleCode(entry)));
 const localizedPage = page
@@ -77,7 +79,7 @@ const blocks = localizedPage?.blocks || [];
     const Comp = componentMap[block.type];
     if (!Comp) {
       console.warn(`[astro-blocks] Unknown block type "${block.type}" – no component mapped.`);
-      return import.meta.env.DEV ? <BlockFallback type={block.type} /> : null;
+      return showUnknownBlocks ? <BlockFallback type={block.type} /> : null;
     }
     return <Comp {...(block.props || {})} />;
   })}

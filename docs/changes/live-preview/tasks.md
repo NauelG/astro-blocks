@@ -71,7 +71,7 @@ upstream proponiendo la funcionalidad.
 
 `feat(preview): render unsaved pages through an authenticated POST /cms/preview`
 
-- [ ] **T4.1 — e2e primero (rojo).** `e2e/preview-route.spec.ts`: `GET` → 405; `POST` sin token →
+- [x] **T4.1 — e2e primero (rojo).** `e2e/preview-route.spec.ts`: `GET` → 405; `POST` sin token →
       401 sin cuerpo; cuerpo de más de 1 MiB → 413; forma inválida → 400; con token y un Hero con
       subtítulo inédito → 200, el HTML contiene ese subtítulo, `Cache-Control: no-store`, sin
       `Set-Cookie: astroblocks-locale`; página en borrador y página sin `id` → 200; bloque de tipo
@@ -79,9 +79,8 @@ upstream proponiendo la funcionalidad.
 
       **Verificación:** el spec falla con 404 (la ruta no existe).
 
-- [ ] **T4.2 — Implementar (verde).** `src/routes/admin/preview.astro` (orden de `design.md` §2),
-      `injectRoute({ pattern: '/cms/preview', … })` en `src/plugin/index.ts`. Tipo de
-      `App.Locals.astroBlocksPreview` en `src/types`.
+- [x] **T4.2 — Implementar (verde).** `src/routes/preview.astro` (orden de `design.md` §2), `src/utils/preview-context.ts`,
+      `injectRoute({ pattern: '/cms/preview', … })` en `src/plugin/index.ts`. `PageView` gana `showUnknownBlocks`.
 
       **Verificación:** e2e verde; `tests/admin-routes-prerender.test.js` cubre la ruta nueva
       (añadirla a su lista si es explícita).

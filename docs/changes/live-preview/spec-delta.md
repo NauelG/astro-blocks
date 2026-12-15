@@ -13,7 +13,7 @@ Licensed under the Business Source License 1.1
 - **R2 — Ruta.** `POST /cms/preview` es SSR (`prerender = false`) bajo cualquier `publicRendering`.
   Otro método → `405`.
 - **R3 — Auth.** Exige la misma credencial que `/cms/api/*` (cabecera `Authorization`/`x-cms-token`,
-  validada con `tokenVersion`). Sin ella → `401` sin cuerpo. Secreto JWT mal configurado → `503`.
+  validada con `tokenVersion`). Sin ella, o con el secreto JWT mal configurado, → `401` sin cuerpo.
 - **R4 — Entrada.** Cuerpo JSON (`Content-Type: application/json`) de como mucho 1 MiB (si no,
   `413`). Forma inválida → `400`. Las props de bloque **no** se validan contra el schema; un tipo de
   bloque desconocido se pinta como fallback sin romper la página.
