@@ -37,14 +37,14 @@ upstream proponiendo la funcionalidad.
 
 `feat(preview): parse and bound the preview request body`
 
-- [ ] **T2.1 — Test primero (rojo).** `tests/preview-request.test.js`, tabla de `design.md` § *Tests*:
+- [x] **T2.1 — Test primero (rojo).** `tests/preview-request.test.js`, tabla de `design.md` § *Tests*:
       `kind: 'page'` y `kind: 'global-block'` válidos → resultado tipado; `blocks` no array, bloque
       sin `type` o con `props` no objeto, `locale` vacío, `kind` desconocido, cuerpo no objeto →
       error; `pageId` opcional.
 
       **Verificación:** `npm test` falla porque `dist/utils/preview-request.js` no existe.
 
-- [ ] **T2.2 — Implementar (verde).** `src/utils/preview-request.ts` con los tipos
+- [x] **T2.2 — Implementar (verde).** `src/utils/preview-request.ts` con los tipos
       `PreviewRequest`, `PreviewPagePayload` y la constante `PREVIEW_MAX_BODY_BYTES = 1 MiB`. Sin
       validación contra schema (spec R4).
 
@@ -55,11 +55,11 @@ upstream proponiendo la funcionalidad.
 
 `refactor(render): extract the shared page render core into PageView`
 
-- [ ] **T3.1 — Red de seguridad.** Antes de tocar nada: `npm run build:playground` y guardar el HTML
+- [x] **T3.1 — Red de seguridad.** Antes de tocar nada: `npm run build:playground` y guardar el HTML
       de `/`, `/contacto` y la home en `en` servidos por el build (`node dist/server/entry.mjs` +
       `curl`) en el scratchpad.
 
-- [ ] **T3.2 — Extraer.** `src/components/PageView.astro` (props de `design.md` §1). `page.astro` y
+- [x] **T3.2 — Extraer.** `src/routes/PageView.astro` (props de `design.md` §1). `page.astro` y
       `page-static.astro` delegan en él y conservan su lógica propia (slug, redirects, caché,
       cookie, 404). Copiar el `.astro` nuevo en `scripts/build.mjs` si el copy step no cubre
       `components/` ya.

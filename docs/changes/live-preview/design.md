@@ -13,7 +13,7 @@ Este documento describe cómo se construye.
 
 `page.astro` y `page-static.astro` repiten hoy el mismo final: localizar props de bloque, resolver
 SEO y pintar `<Layout>` + el bucle de `componentMap`. Se extrae a
-`src/components/PageView.astro`:
+`src/routes/PageView.astro` (junto a `BlockFallback`; `src/components/` es superficie pública del paquete):
 
 ```ts
 interface Props {
