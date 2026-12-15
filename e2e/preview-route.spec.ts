@@ -139,3 +139,123 @@ test.describe('POST /cms/preview', () => {
     expect(await response.text()).toContain('NotRegistered');
   });
 });
+
+test.describe('POST /cms/preview — global blocks', () => {
+  /**
+   * Sends an authenticated JSON request to the CMS API and asserts it succeeded.
+   *
+   * @param request - Playwright's API request context.
+   * @param token - The bearer token.
+   * @param method - The HTTP method.
+   * @param url - The API path.
+   * @param data - The JSON body.
+   * @returns The parsed JSON response.
+   */
+  async function api(
+    request: APIRequestContext,
+    token: string,
+    method: 'POST' | 'PUT',
+    url: string,
+    data: Record<string, unknown>,
+  ): Promise<Record<string, unknown>> {
+    const response = await request.fetch(url, {
+      method,
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      data,
+    });
+    expect(
+      response.ok(),
+      `${method} ${url}: ${response.status()} ${await response.text()}`,
+    ).toBeTruthy();
+    return (await response.json()) as Record<string, unknown>;
+  }
+
+  test('replaces only the edited global block, on a draft page of choice', async ({ request }) => {
+    const token = await getToken(request);
+    const draft = await api(request, token, 'POST', '/cms/api/pages', {
+      locale: 'es',
+      title: 'Borrador global',
+      slug: '/borrador-global',
+      status: 'draft',
+      blocks: [{ type: 'Hero', props: { title: 'draft-page-marker' } }],
+    });
+    await api(request, token, 'PUT', '/cms/api/global-blocks/footer-extra', {
+      locale: 'es',
+      props: { copyright: 'saved-footer-marker' },
+    });
+
+    const response = await request.post('/cms/preview', {
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      data: {
+        kind: 'global-block',
+        locale: 'es',
+        slug: 'header-cta',
+        props: { siteTitle: 'Site', ctaLabel: 'unsaved-cta-marker' },
+        pageId: draft.id,
+      },
+    });
+
+    expect(response.status()).toBe(200);
+    const html = await response.text();
+    expect(html).toContain('unsaved-cta-marker');
+    expect(html).toContain('saved-footer-marker');
+    expect(html).toContain('draft-page-marker');
+    expect(response.headers()['cache-control']).toBe('no-store');
+  });
+
+  test('refuses an unknown page', async ({ request }) => {
+    const token = await getToken(request);
+    const response = await request.post('/cms/preview', {
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      data: {
+        kind: 'global-block',
+        locale: 'es',
+        slug: 'header-cta',
+        props: {},
+        pageId: 'no-such-page',
+      },
+    });
+    expect(response.status()).toBe(404);
+  });
+
+  test('renders every global block in the previewed locale, not the URL one', async ({
+    request,
+  }) => {
+    const token = await getToken(request);
+    const languages = await request.get('/cms/api/languages', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const { languages: list } = (await languages.json()) as { languages: Array<{ code: string }> };
+    if (!list.some((language) => language.code === 'en')) {
+      await api(request, token, 'POST', '/cms/api/languages', {
+        code: 'en',
+        label: 'English',
+        enabled: true,
+      });
+    }
+    await api(request, token, 'PUT', '/cms/api/global-blocks/footer-extra', {
+      locale: 'es',
+      props: { copyright: 'footer-es-marker' },
+    });
+    await api(request, token, 'PUT', '/cms/api/global-blocks/footer-extra', {
+      locale: 'en',
+      props: { copyright: 'footer-en-marker' },
+    });
+
+    const response = await request.post('/cms/preview', {
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      data: {
+        kind: 'global-block',
+        locale: 'en',
+        slug: 'header-cta',
+        props: { ctaLabel: 'en-cta-marker' },
+      },
+    });
+
+    expect(response.status()).toBe(200);
+    const html = await response.text();
+    expect(html).toContain('en-cta-marker');
+    expect(html).toContain('footer-en-marker');
+    expect(html).not.toContain('footer-es-marker');
+  });
+});

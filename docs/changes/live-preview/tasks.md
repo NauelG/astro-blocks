@@ -89,11 +89,11 @@ upstream proponiendo la funcionalidad.
 
 `feat(preview): preview a global block on a real page via request-scoped overrides`
 
-- [ ] **T5.1 — e2e primero (rojo).** En `e2e/preview-route.spec.ts`: `kind: 'global-block'` con
+- [x] **T5.1 — e2e primero (rojo).** En `e2e/preview-route.spec.ts`: `kind: 'global-block'` con
       `header-cta` → la cabecera de la home muestra las props enviadas, `footer-extra` las guardadas;
       `pageId` de un borrador → se pinta; `locale: 'en'` → los global blocks salen en inglés.
 
-- [ ] **T5.2 — Implementar (verde).** `GlobalBlock.astro` lee `Astro.locals.astroBlocksPreview`
+- [x] **T5.2 — Implementar (verde).** `GlobalBlock.astro` lee `getPreviewContext(Astro.locals)`
       (idioma y override, `design.md` §3); la ruta resuelve la página por `pageId` o la home del
       idioma en cualquier estado.
 

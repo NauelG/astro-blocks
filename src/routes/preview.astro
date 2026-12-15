@@ -10,13 +10,13 @@ Licensed under the Business Source License 1.1
 // request with the same credential as /cms/api/* and only then reads the stores.
 
 import { getAuth } from '../api/handlers/auth-core.js';
-import { getDefaultLocale, loadLanguages, loadSite } from '../api/data.js';
+import { getDefaultLocale, getPageLocaleViewStrict, getPageSlugStrict, loadLanguages, loadPages, loadSite } from '../api/data.js';
 import { normalizeLocaleCode } from '../utils/localization.js';
-import { PREVIEW_MAX_BODY_BYTES, parsePreviewRequest } from '../utils/preview-request.js';
+import { PREVIEW_MAX_BODY_BYTES, parsePreviewRequest, type PreviewPagePayload } from '../utils/preview-request.js';
 import { setPreviewContext } from '../utils/preview-context.js';
 import { buildLocalizedPath, slugToPath } from '../utils/slug.js';
 import PageView from './PageView.astro';
-import type { PageLocaleView } from '../types/index.js';
+import type { Page, PageLocaleView } from '../types/index.js';
 
 export const prerender = false;
 
@@ -61,6 +61,41 @@ function parseJson(text: string): unknown {
   }
 }
 
+/**
+ * Turns the unsaved page state sent by the page editor into the view PageView paints.
+ *
+ * @param payload - The page payload of a page preview.
+ * @param locale - The previewed locale.
+ * @returns The page view; it never exists in the store, so it carries a placeholder id.
+ */
+function viewFromPayload(payload: PreviewPagePayload, locale: string): PageLocaleView {
+  return {
+    id: 'preview',
+    locale,
+    title: payload.title,
+    slug: payload.slug,
+    status: 'draft',
+    indexable: payload.indexable,
+    seo: payload.seo,
+    blocks: payload.blocks,
+  };
+}
+
+/**
+ * Picks the stored page a global block is previewed on, in ANY status: a draft is as valid a
+ * place to check a header as a published page.
+ *
+ * @param pages - Every stored page.
+ * @param pageId - The page the editor chose, if any.
+ * @param locale - The previewed locale.
+ * @returns The chosen page, the locale's home when none was chosen (or `null` if it has no home),
+ *   or `undefined` when the chosen page does not exist.
+ */
+function findPreviewHost(pages: Page[], pageId: string | undefined, locale: string): Page | null | undefined {
+  if (pageId !== undefined) return pages.find((page) => page.id === pageId);
+  return pages.find((page) => slugToPath(getPageSlugStrict(page, locale) || '/') === '/') ?? null;
+}
+
 if (Astro.request.method !== 'POST') return emptyResponse(405);
 if (!(await getAuth(Astro.request))) return emptyResponse(401);
 
@@ -68,34 +103,39 @@ const bodyText = await readBoundedBody(Astro.request);
 if (bodyText === null) return emptyResponse(413);
 
 const parsed = parsePreviewRequest(parseJson(bodyText));
-if (!parsed.ok || parsed.request.kind !== 'page') return emptyResponse(400);
+if (!parsed.ok) return emptyResponse(400);
+const previewRequest = parsed.request;
 
-const [site, languagesData] = await Promise.all([loadSite(), loadLanguages()]);
+const [site, languagesData, pagesData] = await Promise.all([loadSite(), loadLanguages(), loadPages()]);
 const defaultLocale = getDefaultLocale(languagesData);
 const enabledLocales = languagesData.languages
   .filter((language) => language.enabled !== false)
   .map((language) => normalizeLocaleCode(language.code));
-const locale = normalizeLocaleCode(parsed.request.locale);
+const locale = normalizeLocaleCode(previewRequest.locale);
 if (!enabledLocales.includes(locale)) return emptyResponse(400);
 
-const { page: payload } = parsed.request;
-const view: PageLocaleView = {
-  id: 'preview',
-  locale,
-  title: payload.title,
-  slug: payload.slug,
-  status: 'draft',
-  indexable: payload.indexable,
-  seo: payload.seo,
-  blocks: payload.blocks,
-};
+let view: PageLocaleView;
+if (previewRequest.kind === 'page') {
+  view = viewFromPayload(previewRequest.page, locale);
+} else {
+  const host = findPreviewHost(pagesData.pages, previewRequest.pageId, locale);
+  if (host === undefined) return emptyResponse(404);
+  // No home in this locale yet: the global block still previews inside the site's Layout.
+  view = host ? getPageLocaleViewStrict(host, locale) : viewFromPayload({ title: '', slug: '/', indexable: true, seo: {}, blocks: [] }, locale);
+}
+
 const i18n = {
   locale,
   defaultLocale,
-  alternates: [{ locale, path: slugToPath(buildLocalizedPath(payload.slug, locale, defaultLocale)) }],
+  alternates: [{ locale, path: slugToPath(buildLocalizedPath(view.slug, locale, defaultLocale)) }],
 };
 
-setPreviewContext(Astro.locals, { locale });
+setPreviewContext(Astro.locals, {
+  locale,
+  ...(previewRequest.kind === 'global-block'
+    ? { globalBlockOverride: { slug: previewRequest.slug, props: previewRequest.props } }
+    : {}),
+});
 Astro.cache.set(false);
 Astro.response.headers.set('Cache-Control', 'no-store');
 ---
