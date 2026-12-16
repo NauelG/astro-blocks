@@ -65,7 +65,7 @@ Desviaciones inevitables respecto a la web final, que se documentan al consumido
 - **Preview en otras pantallas** (menús, ajustes del sitio).
 - **Botón de plegar la preview** en escritorio.
 
-## Entregables (cadena de PRs)
+## Entregables (un único PR desde `mm/live-preview`)
 
 1. **Ruta de render** `POST /cms/preview` (SSR, autenticada, sin caché) + extracción del núcleo de
    render de `page.astro` a un componente compartido + ADR-0043 + tests.
@@ -74,5 +74,5 @@ Desviaciones inevitables respecto a la web final, que se documentan al consumido
 3. **Pantallas estrechas**: preview a pantalla completa con el editor como panel lateral.
 4. **Editor de global blocks**: preview sobre una página real con el bloque sustituido.
 
-Además, previo y aparte: el fix de `spawn EINVAL` en Windows (`mm/fix-windows-spawn`), que es lo
+Además, incluido en el mismo PR como primer commit: el fix de `spawn EINVAL` en Windows, que es lo
 que permite levantar el playground en Windows.

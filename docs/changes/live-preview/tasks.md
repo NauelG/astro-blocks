@@ -7,17 +7,19 @@ Licensed under the Business Source License 1.1
 
 `proposal.md` · `design.md` · `spec-delta.md` · [ADR-0043](../../adr/0043-live-preview-renders-through-an-authenticated-post-into-a-scriptless-iframe.md)
 
-Cuatro PRs encadenados, cada uno en su rama y revertible por sí solo. **Cada commit deja el árbol
+Un único PR desde la rama `mm/live-preview`, organizado en cuatro partes. Cada parte se cierra con
+commits propios, de modo que el PR se puede revisar commit a commit. **Cada commit deja el árbol
 verde**: `npm run typecheck`, `npm test` y `npm run check` pasan antes de commitear; los slices con
 e2e además `npm run e2e -- <spec>`. Disciplina TDD: test que falla → mínimo código → refactor →
 commit. Commits en inglés, Conventional Commits, sin footers de atribución.
 
-Prerrequisito fuera de esta cadena: PR del fix de Windows (`mm/fix-windows-spawn`) e issue en
-upstream proponiendo la funcionalidad.
+El fix de Windows (`fix(scripts): run npm and tsc through node to avoid spawn EINVAL on Windows`)
+va incluido en la misma rama, como primer commit. Pendiente fuera del PR: issue en upstream
+proponiendo la funcionalidad.
 
 ---
 
-## PR 1 — Ruta de render `POST /cms/preview` (rama `mm/preview-route`)
+## Parte 1 — Ruta de render `POST /cms/preview`
 
 ### Slice 1 — Artefactos del cambio
 
@@ -102,7 +104,7 @@ upstream proponiendo la funcionalidad.
 
 ---
 
-## PR 2 — Editor de páginas con preview (rama `mm/preview-page-editor`, desde PR 1)
+## Parte 2 — Editor de páginas con preview
 
 ### Slice 6 — Controlador de preview
 
@@ -145,7 +147,7 @@ upstream proponiendo la funcionalidad.
 
 ---
 
-## PR 3 — Pantallas estrechas (rama `mm/preview-mobile`, desde PR 2)
+## Parte 3 — Pantallas estrechas
 
 `feat(admin): full-screen preview with a slide-in editor on narrow screens`
 
@@ -157,7 +159,7 @@ upstream proponiendo la funcionalidad.
 
 ---
 
-## PR 4 — Preview en el editor de global blocks (rama `mm/preview-global-blocks`, desde PR 3)
+## Parte 4 — Preview en el editor de global blocks
 
 `feat(admin): live preview in the global-block editor`
 
@@ -169,7 +171,7 @@ upstream proponiendo la funcionalidad.
 
 ---
 
-## Cierre (tras el merge de la cadena)
+## Cierre (tras el merge del PR)
 
 - [ ] **Archive.** `spec-delta.md` → `docs/specs/live-preview.md`; ADR-0043 a `Status: Accepted`;
       mover `docs/changes/live-preview/` a `docs/changes/archive/<fecha>-live-preview/`.
