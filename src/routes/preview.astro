@@ -93,11 +93,31 @@ function viewFromPayload(payload: PreviewPagePayload, locale: string): PageLocal
  */
 function findPreviewHost(pages: Page[], pageId: string | undefined, locale: string): Page | null | undefined {
   if (pageId !== undefined) return pages.find((page) => page.id === pageId);
-  return pages.find((page) => slugToPath(getPageSlugStrict(page, locale) || '/') === '/') ?? null;
+  // A page with no slug in this locale is not this locale's home, as on the public route
+  // (getPageBySlugStrict): defaulting its missing slug to '/' would host the preview on it.
+  return (
+    pages.find((page) => {
+      const slug = getPageSlugStrict(page, locale);
+      return Boolean(slug) && slugToPath(slug ?? '/') === '/';
+    }) ?? null
+  );
+}
+
+/**
+ * Tells whether the request declares a JSON body (spec live-preview R4). Media-type parameters
+ * such as `charset` are allowed.
+ *
+ * @param request - The incoming request.
+ * @returns `true` for `application/json`.
+ */
+function isJsonRequest(request: Request): boolean {
+  const mediaType = (request.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
+  return mediaType === 'application/json';
 }
 
 if (Astro.request.method !== 'POST') return emptyResponse(405);
 if (!(await getAuth(Astro.request))) return emptyResponse(401);
+if (!isJsonRequest(Astro.request)) return emptyResponse(400);
 
 const bodyText = await readBoundedBody(Astro.request);
 if (bodyText === null) return emptyResponse(413);

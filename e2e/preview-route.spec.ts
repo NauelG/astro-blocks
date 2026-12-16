@@ -103,6 +103,17 @@ test.describe('POST /cms/preview', () => {
     expect(malformed.status()).toBe(400);
   });
 
+  test('refuses a body that is not sent as JSON', async ({ request }) => {
+    const token = await getToken(request);
+    // Not text/plain: Astro's origin check already 403s the form-like types before the route.
+    const response = await request.post('/cms/preview', {
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/xml' },
+      data: JSON.stringify(heroPreview('text-plain-marker')),
+    });
+    expect(response.status()).toBe(400);
+    expect(await response.text()).toBe('');
+  });
+
   test('renders the unsaved payload through the real Layout, uncached and without side effects', async ({
     request,
   }) => {
@@ -257,5 +268,47 @@ test.describe('POST /cms/preview — global blocks', () => {
     expect(html).toContain('en-cta-marker');
     expect(html).toContain('footer-en-marker');
     expect(html).not.toContain('footer-es-marker');
+  });
+
+  test("hosts on the locale's own home, never on a page with no slug in that locale", async ({
+    request,
+  }) => {
+    const token = await getToken(request);
+    const languages = await request.get('/cms/api/languages', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const { languages: list } = (await languages.json()) as { languages: Array<{ code: string }> };
+    if (!list.some((language) => language.code === 'en')) {
+      await api(request, token, 'POST', '/cms/api/languages', {
+        code: 'en',
+        label: 'English',
+        enabled: true,
+      });
+    }
+    // Stored first, and with a Spanish slug only: in English it has no slug at all.
+    await api(request, token, 'POST', '/cms/api/pages', {
+      locale: 'es',
+      title: 'Solo en español',
+      slug: `/solo-es-${Date.now()}`,
+      status: 'draft',
+      blocks: [{ type: 'Hero', props: { title: 'es-only-page-marker' } }],
+    });
+    await api(request, token, 'POST', '/cms/api/pages', {
+      locale: 'en',
+      title: 'English home',
+      slug: '/',
+      status: 'draft',
+      blocks: [{ type: 'Hero', props: { title: 'en-home-marker' } }],
+    });
+
+    const response = await request.post('/cms/preview', {
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      data: { kind: 'global-block', locale: 'en', slug: 'header-cta', props: {} },
+    });
+
+    expect(response.status()).toBe(200);
+    const html = await response.text();
+    expect(html).toContain('en-home-marker');
+    expect(html).not.toContain('es-only-page-marker');
   });
 });
