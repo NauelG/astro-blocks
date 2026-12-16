@@ -362,6 +362,8 @@ const { title, seo, locale, alternates } = Astro.props;
 
 **`.astro-blocks/` is generated — do not edit or commit it.** Add `.astro-blocks/` to your `.gitignore`. The plugin regenerates it on every build.
 
+**The layout also renders the editor's live preview.** `/cms/preview` paints the unsaved page with the same layout and blocks, inside an iframe where the site's JavaScript does not run. There, `Astro.url` is `/cms/preview`, not the page URL: derive the active locale from the `i18n` prop, not from the URL, and expect URL-based logic (such as highlighting the active menu item) not to apply in the preview.
+
 ---
 
 ## Import Map (all public export paths)
@@ -544,6 +546,7 @@ These routes are **INJECTED by the plugin via `injectRoute`**. Do NOT create the
 | `/cms/global-blocks` | Global block management — declared slugs with single-block form per slug |
 | `/cms/users` | Admin user management |
 | `/cms/import-export` | Import/export — backup and restore selected content units (owner only) |
+| `/cms/preview` | Live preview render used by the page editor — authenticated `POST`, server-rendered even with `publicRendering: 'static'`; do not call directly |
 | `/cms/api/[...path]` | Internal API used by the admin UI — do not call directly |
 
 **These routes cannot be customized or overridden by consumers.** They are entirely managed by the plugin. If you need to customize the admin UI, file an issue — do not try to shadow these routes.

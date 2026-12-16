@@ -110,7 +110,7 @@ proponiendo la funcionalidad.
 
 `feat(admin): add a shared live-preview controller`
 
-- [ ] **T6.1 — Implementar.** `src/routes/admin/client/live-preview.ts` (`design.md` §4): debounce
+- [x] **T6.1 — Implementar.** `src/routes/admin/client/live-preview.ts` (`design.md` §4): debounce
       de 500 ms, `AbortController`, `srcdoc`, `sandbox="allow-same-origin"`, scroll conservado,
       enlaces y formularios bloqueados, aviso de error, dispositivos. Claves nuevas de `ct` en
       `src/routes/admin/i18n/en.ts` y `es.ts`.
@@ -122,12 +122,12 @@ proponiendo la funcionalidad.
 
 `feat(admin): show a live preview beside the page editor`
 
-- [ ] **T7.1 — e2e primero (rojo).** `e2e/page-editor-preview.spec.ts`: abrir *Inicio* → pestaña
+- [x] **T7.1 — e2e primero (rojo).** `e2e/page-editor-preview.spec.ts`: abrir *Inicio* → pestaña
       Bloques activa y preview con el Hero; cambiar el subtítulo → el iframe lo muestra; pulsar un
       enlace del iframe → no navega; forzar un 500 (ruta interceptada) → aviso y se conserva la
       preview; selector Tablet → el iframe mide 768px.
 
-- [ ] **T7.2 — Implementar (verde).** `pages.astro` (pestaña Bloques, columna de preview),
+- [x] **T7.2 — Implementar (verde).** `pages.astro` (pestaña Bloques, columna de preview),
       `page-editor.ts` (pestañas como lista; extraer el builder del payload de `submitForm`;
       `schedule()` en `onChange`, operaciones de bloques e inputs de Información/SEO),
       `cms-admin.css` (modal casi a pantalla completa, rejilla ⅓/⅔, `cms-live-preview*`; revisar los
@@ -140,7 +140,7 @@ proponiendo la funcionalidad.
 
 `docs(readme): document the live preview and its limitations`
 
-- [ ] **T8.1** `README.md` (característica + limitaciones de spec R9) y `AGENTS.consumer.md` si el
+- [x] **T8.1** `README.md` (característica + limitaciones de spec R9) y `AGENTS.consumer.md` si el
       checklist de `CONTRIBUTING.md` lo pide (nueva ruta inyectada → sí). Muestra en el playground:
       la existente cubre el caso (Hero + Content List + global blocks); confirmar con el revisor si
       ADR-0006 exige algo más.
