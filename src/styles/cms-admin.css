@@ -1,5 +1,5 @@
 /*
-Copyright (c) 2026 Nauel GÃ³mez Gamero
+Copyright (c) 2026 Nauel Gómez Gamero
 Licensed under the Business Source License 1.1
 */
 
@@ -63,15 +63,15 @@ Licensed under the Business Source License 1.1
   --cms-space-4: 1rem;
   --cms-space-6: 1.5rem;
   --cms-space-8: 2rem;
-  /* Shadows â€” flat, subtle */
+  /* Shadows — flat, subtle */
   --cms-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
   --cms-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.05);
   --cms-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.09), 0 3px 8px rgba(0, 0, 0, 0.06);
   --cms-shadow-topbar: 0 1px 0 var(--cms-border), 0 2px 4px rgba(0, 0, 0, 0.03);
   --cms-accent-soft: rgba(0, 0, 0, 0.04);
-  /* Focus ring â€” unified, primary-tinted */
+  /* Focus ring — unified, primary-tinted */
   --cms-focus-ring: color-mix(in srgb, var(--cms-primary, #333) 18%, transparent);
-  /* Legacy alias tokens â€” kept for backward compatibility */
+  /* Legacy alias tokens — kept for backward compatibility */
   --cms-gradient-primary: linear-gradient(
     145deg,
     var(--cms-primary, #333) 0%,
@@ -82,7 +82,7 @@ Licensed under the Business Source License 1.1
   --cms-gradient-card: var(--cms-card-bg);
   /* Sidebar */
   --cms-sidebar-bg: #ffffff;
-  /* TransiciÃ³n unificada â€” snappy, no lag */
+  /* Transición unificada — snappy, no lag */
   --cms-transition: 120ms ease;
   /* Badge semantic colors */
   --cms-badge-published-bg: #dcfce7;
@@ -569,7 +569,7 @@ Licensed under the Business Source License 1.1
   --cms-row-font-size: 0.8125rem;
 }
 
-/* Columna editar (primera) y columna eliminar (Ãºltima, a la derecha del todo) */
+/* Columna editar (primera) y columna eliminar (última, a la derecha del todo) */
 .cms-table-actions {
   width: 1%;
   white-space: nowrap;
@@ -868,14 +868,14 @@ Licensed under the Business Source License 1.1
 }
 
 /* fixed, not absolute (#138, ADR-0031). An absolutely-positioned panel is clipped by the nearest
-   ancestor with overflow != visible â€” both .cms-detail-modal-panel and .cms-detail-modal-body are
-   overflow-y: auto â€” and it also contributes to that ancestor's scrollable height, which is what
+   ancestor with overflow != visible — both .cms-detail-modal-panel and .cms-detail-modal-body are
+   overflow-y: auto — and it also contributes to that ancestor's scrollable height, which is what
    made modals grow a spurious scrollbar. A fixed panel is clipped by neither; there is no
    containing-block trap on the path, since the only filter-family declarations are backdrop-filter
    on ::backdrop, a pseudo-element.
    top / left / width are set by openMenu from the trigger's rect: `left: 0; right: 0` against the
    shell no longer applies once the panel leaves the flow of its ancestors. Do NOT portal this to
-   document.body â€” the modals are native <dialog> opened with showModal(), which renders in the top
+   document.body — the modals are native <dialog> opened with showModal(), which renders in the top
    layer and makes everything outside it inert. See ADR-0031. */
 .cms-select-menu {
   position: fixed;
@@ -941,7 +941,7 @@ Licensed under the Business Source License 1.1
   opacity: 0.62;
 }
 
-/* Checkbox: tamaÃ±o y cursor; el estado :checked lo estiliza Pico con --pico-primary-background */
+/* Checkbox: tamaño y cursor; el estado :checked lo estiliza Pico con --pico-primary-background */
 .cms-field input[type="checkbox"] {
   width: 1.125rem;
   height: 1.125rem;
@@ -989,7 +989,7 @@ Licensed under the Business Source License 1.1
   align-items: center;
 }
 
-/* Styled file picker row â€” button + filename display (replaces bare native input).
+/* Styled file picker row — button + filename display (replaces bare native input).
    Matches the media component picker (.cms-media-picker-upload-row / -filename).
    position:relative contains the visually-hidden absolute file input so it can
    never extend the page (horizontal scrollbar). */
@@ -1134,7 +1134,7 @@ Licensed under the Business Source License 1.1
   flex-shrink: 0;
 }
 
-/* --- DiÃ¡logo de confirmaciÃ³n (cmsConfirm) --- */
+/* --- Diálogo de confirmación (cmsConfirm) --- */
 .cms-confirm-dialog {
   max-width: 100%;
   max-height: 100%;
@@ -1191,7 +1191,7 @@ Licensed under the Business Source License 1.1
   background: var(--cms-surface-alt);
 }
 
-/* Kept for backwards compat â€” prefer .cms-btn.cms-btn-danger */
+/* Kept for backwards compat — prefer .cms-btn.cms-btn-danger */
 .cms-confirm-btn-danger {
   background: #dc2626;
   color: #fff;
@@ -1204,7 +1204,7 @@ Licensed under the Business Source License 1.1
   color: #fff;
 }
 
-/* --- DiÃ¡logo de aviso (cmsAlert) --- */
+/* --- Diálogo de aviso (cmsAlert) --- */
 .cms-alert-dialog {
   max-width: 100%;
   max-height: 100%;
@@ -1340,7 +1340,7 @@ Licensed under the Business Source License 1.1
   cursor: grabbing;
 }
 
-/* --- MenÃºs: submenÃºs en modal --- */
+/* --- Menús: submenús en modal --- */
 .menu-children-list {
   list-style: none;
   margin: 0.25rem 0 0 0;
@@ -1364,7 +1364,7 @@ Licensed under the Business Source License 1.1
   margin-top: 0.25rem;
 }
 
-/* --- MenÃºs: card informativa --- */
+/* --- Menús: card informativa --- */
 .cms-menus-info-card {
   font-size: 10px;
   padding: 0.5rem 0.75rem;
@@ -1945,7 +1945,7 @@ Licensed under the Business Source License 1.1
  * Mobile: single-column layout with reordered blocks.
  * display:contents dissolves the column wrappers so their children
  * participate directly in the flex container, enabling order control.
- * Order: stats(1) â†’ quick actions(2) â†’ recent pages(3) â†’ site link(4)
+ * Order: stats(1) → quick actions(2) → recent pages(3) → site link(4)
  */
 @media (max-width: 680px) {
   .cms-dashboard-grid {
@@ -2152,7 +2152,7 @@ Licensed under the Business Source License 1.1
   opacity: 0.7;
 }
 
-/* --- Page detail modal: dos columnas (ediciÃ³n â…“ | vista previa â…”) --- */
+/* --- Page detail modal: dos columnas (edición ⅓ | vista previa ⅔) --- */
 .cms-detail-modal--large .cms-page-detail-form {
   display: flex;
   flex-direction: column;
@@ -2260,7 +2260,7 @@ Licensed under the Business Source License 1.1
   margin-top: 0.25rem;
 }
 
-/* --- Live preview (spec live-preview R10â€“R14) --- */
+/* --- Live preview (spec live-preview R10–R14) --- */
 .cms-live-preview {
   display: flex;
   flex-direction: column;
@@ -2896,7 +2896,7 @@ Licensed under the Business Source License 1.1
 }
 
 /* Specificity note: `.cms-field label` (0,1,1) sets display:block and would otherwise win over a
-   bare `.cms-checkbox-label` (0,1,0), leaving the gap inert â€” gap does nothing on a block box.
+   bare `.cms-checkbox-label` (0,1,0), leaving the gap inert — gap does nothing on a block box.
    Both selectors are listed so the rule holds inside a .cms-field and standalone. */
 .cms-checkbox-label,
 .cms-field .cms-checkbox-label {
@@ -4527,7 +4527,7 @@ Licensed under the Business Source License 1.1
   }
 }
 
-/* â”€â”€â”€ Image field picker â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─── Image field picker ─────────────────────────────────────────────────────── */
 /* Compact horizontal control: fixed thumbnail on the LEFT, state text + actions
    on the RIGHT. The DOM is identical for the empty and selected states; the
    .cms-image-field--has-value modifier toggles styling so JS can update it in
@@ -4625,7 +4625,7 @@ Licensed under the Business Source License 1.1
   display: none;
 }
 
-/* â”€â”€â”€ File field (mirrors image-field; no image preview) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─── File field (mirrors image-field; no image preview) ────────────────────── */
 /* A compact horizontal control for 'file' type block props. The hidden input
    carries a JSON-serialized FileFieldValue (same pattern as image). */
 
@@ -4688,7 +4688,7 @@ Licensed under the Business Source License 1.1
   opacity: 0.75;
 }
 
-/* â”€â”€â”€ Media picker dialog â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─── Media picker dialog ───────────────────────────────────────────────────── */
 /* Singleton <dialog> mounted by client/block-form (mountPickerDialog).
    Picker modal mirrors the DetailModal layout contract: the <dialog>
    element is a full-bleed transparent stage (UA-centered, no card chrome),
@@ -4833,7 +4833,7 @@ Licensed under the Business Source License 1.1
   align-items: center;
   flex-wrap: wrap;
 }
-/* Visually hidden native file input â€” triggered by the styled "Choose file" button. */
+/* Visually hidden native file input — triggered by the styled "Choose file" button. */
 .cms-media-picker-file-input {
   position: absolute;
   width: 1px;
@@ -4854,7 +4854,7 @@ Licensed under the Business Source License 1.1
   max-width: 14rem;
 }
 
-/* â”€â”€â”€ Media page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─── Media page ────────────────────────────────────────────────────────────── */
 /* Source of truth for the /cms/media asset grid. Cards mirror .cms-card so the
    library reads as discrete, tokenized tiles (never a fused 1px-separator grid). */
 
@@ -4933,7 +4933,7 @@ Licensed under the Business Source License 1.1
    for non-image entries (PDFs, etc.). Role and aria-label are set in JS. */
 /* Icon tiles stand in for a thumbnail when the file has no visual to show. One surface,
    one treatment; only the glyph changes per category (see utils/media-tile.ts). Neutral by
-   design â€” a media tile is not where the 10% accent gets spent (DESIGN.md 1.1). */
+   design — a media tile is not where the 10% accent gets spent (DESIGN.md 1.1). */
 .cms-media-card-thumb--doc,
 .cms-media-card-thumb--video,
 .cms-media-card-thumb--audio {
@@ -5017,7 +5017,7 @@ Licensed under the Business Source License 1.1
   outline-offset: 1px;
 }
 
-/* â”€â”€â”€ Media card: actions container (replace + delete) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─── Media card: actions container (replace + delete) ─────────────────────── */
 .cms-media-card-actions {
   position: absolute;
   top: 0.4rem;
@@ -5061,7 +5061,7 @@ Licensed under the Business Source License 1.1
   opacity: 1;
 }
 
-/* Replace button â€” neutral/secondary tone */
+/* Replace button — neutral/secondary tone */
 .cms-media-card-replace {
   border-color: #c7d2fe;
   background: #eef2ff;
@@ -5090,7 +5090,7 @@ Licensed under the Business Source License 1.1
   cursor: not-allowed;
 }
 
-/* Delete button â€” re-apply positioning (now inside actions, not absolute) */
+/* Delete button — re-apply positioning (now inside actions, not absolute) */
 .cms-media-card-actions .cms-media-card-delete {
   position: static;
   top: auto;
@@ -5100,7 +5100,7 @@ Licensed under the Business Source License 1.1
 /* The panel's one loading affordance: a muted, centred line where content will appear, shown until
    the client's fetch lands (ADR-0036, ADR-0037). Cards using it are .cms-card--no-padding, so the
    padding lives here or the text sits flush against the border. Mirrors the empty state's centring
-   without its icon stack â€” deliberately no skeleton and no animation: the admin has no such
+   without its icon stack — deliberately no skeleton and no animation: the admin has no such
    pattern, and adding one is a design decision, not a side effect of a fix. */
 .cms-loading-state {
   padding: 3rem 1.5rem;
@@ -5135,7 +5135,7 @@ Licensed under the Business Source License 1.1
   margin: 0;
 }
 
-/* â”€â”€â”€ Media card inline alt editor â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─── Media card inline alt editor ─────────────────────────────────────────── */
 /* Compact text input in the card info area for editing the default alt text.
    On blur or Enter it PATCHes /cms/api/media/:id. WCAG 2.5.8: min 24px height. */
 
@@ -5167,7 +5167,7 @@ Licensed under the Business Source License 1.1
   box-shadow: 0 0 0 2px rgba(var(--cms-primary-rgb, 44, 83, 184), 0.18);
 }
 
-/* â”€â”€â”€ Image field alt override row â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─── Image field alt override row ─────────────────────────────────────────── */
 /* Stacks below the action buttons inside .cms-image-field-detail.
    Keeps the existing horizontal layout intact (thumbnail left, detail right). */
 
@@ -5191,7 +5191,7 @@ Licensed under the Business Source License 1.1
   padding: 0.25rem 0.5rem;
 }
 
-/* Caption input row â€” mirrors the alt-row block above. Admin UI only.
+/* Caption input row — mirrors the alt-row block above. Admin UI only.
    Consumer-side .cms-figure / figcaption styling is the consumer's responsibility (ADR-0016). */
 .cms-image-field-caption-row {
   display: flex;
@@ -5235,7 +5235,7 @@ Licensed under the Business Source License 1.1
   }
 }
 
-/* â”€â”€â”€ Media card metadata row â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─── Media card metadata row ───────────────────────────────────────────────── */
 
 .cms-media-card-meta {
   display: flex;
@@ -5253,7 +5253,7 @@ Licensed under the Business Source License 1.1
   font-size: 0.65rem;
 }
 
-/* â”€â”€â”€ Media toolbar: search + pagination â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─── Media toolbar: search + pagination ────────────────────────────────────── */
 
 .cms-media-toolbar {
   display: flex;
@@ -5283,7 +5283,7 @@ Licensed under the Business Source License 1.1
   flex-shrink: 0;
 }
 
-/* WCAG 2.5.8 â€” minimum 24Ã—24 px target for Prev/Next pagination buttons */
+/* WCAG 2.5.8 — minimum 24×24 px target for Prev/Next pagination buttons */
 #cms-media-prev,
 #cms-media-next {
   min-height: 24px;
@@ -5302,7 +5302,7 @@ Licensed under the Business Source License 1.1
   flex-basis: 100%;
 }
 
-/* â”€â”€â”€ Picker search + load-more + metadata â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─── Picker search + load-more + metadata ──────────────────────────────────── */
 
 .cms-media-picker-search-row {
   padding: 0.5rem 1rem;
