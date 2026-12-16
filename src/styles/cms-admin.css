@@ -2343,10 +2343,60 @@ Licensed under the Business Source License 1.1
   border-right: 1px solid var(--cms-border, #e5e7eb);
 }
 
+.cms-page-detail-layout .cms-page-detail-edit-toggle {
+  display: none;
+}
+
+/* Pantallas estrechas: la preview ocupa el cuerpo del modal y la edición es un panel que entra
+   desde la derecha, dentro del mismo <dialog> (DESIGN §1.8). Mismo corte que NARROW_SCREEN_QUERY
+   en client/live-preview.ts. */
 @media (max-width: 768px) {
   .cms-page-detail-layout {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(60vh, 1fr);
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cms-page-detail-col--preview {
+    grid-area: 1 / 1;
+  }
+
+  .cms-live-preview-toolbar {
+    display: none;
+  }
+
+  .cms-page-detail-col--edit {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    width: min(26rem, 100%);
+    padding: var(--cms-space-3) var(--cms-space-3) 4rem;
+    background: var(--cms-surface);
+    border-left: 1px solid var(--cms-border);
+    box-shadow: var(--cms-shadow-lg);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition:
+      transform 180ms ease,
+      visibility 0s linear 180ms;
+  }
+
+  .cms-page-detail-layout--editing .cms-page-detail-col--edit {
+    transform: none;
+    visibility: visible;
+    transition:
+      transform 180ms ease,
+      visibility 0s;
+  }
+
+  .cms-page-detail-layout .cms-page-detail-edit-toggle {
+    display: inline-flex;
+    position: absolute;
+    right: var(--cms-space-3);
+    bottom: var(--cms-space-3);
+    z-index: 3;
+    box-shadow: var(--cms-shadow-md);
   }
 }
 

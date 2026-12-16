@@ -151,10 +151,10 @@ proponiendo la funcionalidad.
 
 `feat(admin): full-screen preview with a slide-in editor on narrow screens`
 
-- [ ] **T9.1 — e2e primero (rojo).** En `e2e/page-editor-preview.spec.ts`, viewport 390×844: la
+- [x] **T9.1 — e2e primero (rojo).** En `e2e/page-editor-preview.spec.ts`, viewport 390×844: la
       preview ocupa el cuerpo del modal, el editor está oculto, el botón "Editar" lo abre y lo
       cierra, el selector de dispositivo no se ve.
-- [ ] **T9.2 — Implementar (verde).** CSS por debajo de 768px y el toggle en `pages.astro` /
+- [x] **T9.2 — Implementar (verde).** CSS por debajo de 768px y el toggle en `pages.astro` /
       `page-editor.ts` (`design.md` §6), dentro del mismo `<dialog>`.
 
 ---

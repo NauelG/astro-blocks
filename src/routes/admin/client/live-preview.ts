@@ -19,6 +19,13 @@ const FIXED_DEVICE_WIDTHS: Record<Exclude<PreviewDevice, 'desktop'>, number> = {
   mobile: 375,
 };
 
+/**
+ * Below this the device selector is not offered: the screen already is the small device, so the
+ * preview renders at the width it has (spec live-preview R12). Mirrors the breakpoint in
+ * `cms-admin.css`.
+ */
+const NARROW_SCREEN_QUERY = '(max-width: 768px)';
+
 export interface LivePreviewOptions {
   /** The iframe the preview paints into. Must carry `sandbox="allow-same-origin"`, nothing more. */
   frame: HTMLIFrameElement;
@@ -77,8 +84,11 @@ export function createLivePreview(options: LivePreviewOptions): LivePreviewHandl
     const height = stage.clientHeight;
     if (available <= 0 || height <= 0) return;
 
-    const renderWidth =
-      device === 'desktop' ? Math.max(DESKTOP_MIN_WIDTH, available) : FIXED_DEVICE_WIDTHS[device];
+    const renderWidth = window.matchMedia(NARROW_SCREEN_QUERY).matches
+      ? available
+      : device === 'desktop'
+        ? Math.max(DESKTOP_MIN_WIDTH, available)
+        : FIXED_DEVICE_WIDTHS[device];
     const scale = Math.min(1, available / renderWidth);
     const offset = Math.max(0, (available - renderWidth * scale) / 2);
 

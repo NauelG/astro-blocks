@@ -194,6 +194,8 @@ export const es = {
   'pageEditor.seoCanonicalPlaceholder': 'Dejar vacío para usar la URL de la página',
   'pageEditor.seoNofollow': 'Añadir nofollow',
   'pageEditor.editorTabs': 'Secciones del editor',
+  'pageEditor.showEditor': 'Editar',
+  'pageEditor.showPreview': 'Ver vista previa',
 
   // ─── Live preview ─────────────────────────────────────────────────────────
   'livePreview.frameTitle': 'Vista previa de la página',

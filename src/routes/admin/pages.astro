@@ -85,7 +85,8 @@ const t = createT(uiLocale);
     <form id="page-detail-form" class="cms-form cms-page-detail-form">
       <input type="hidden" id="page-detail-id" name="id" value="" />
       <div class="cms-page-detail-layout">
-        <div class="cms-page-detail-col cms-page-detail-col--edit">
+        <button type="button" id="page-detail-edit-toggle" class="cms-btn cms-btn-primary cms-page-detail-edit-toggle" aria-controls="page-detail-edit-col" aria-expanded="false">{t('pageEditor.showEditor')}</button>
+        <div id="page-detail-edit-col" class="cms-page-detail-col cms-page-detail-col--edit">
           <div class="cms-page-detail-tabs" role="tablist" aria-label={t('pageEditor.editorTabs')}>
             <button type="button" role="tab" aria-selected="true" id="page-detail-tab-blocks" aria-controls="page-detail-panel-blocks" data-page-tab="blocks" class="cms-page-detail-tab cms-page-detail-tab--active">{t('pageEditor.blocks')}</button>
             <button type="button" role="tab" aria-selected="false" id="page-detail-tab-info" aria-controls="page-detail-panel-info" data-page-tab="info" class="cms-page-detail-tab">{t('pageEditor.tabInfo')}</button>

@@ -176,3 +176,42 @@ test.describe('Page editor live preview', () => {
       .toBeGreaterThanOrEqual(1280);
   });
 });
+
+test.describe('Page editor live preview — narrow screens', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('shows the preview full-size and the editor as a slide-in panel', async ({
+    page,
+    request,
+  }) => {
+    await login(page);
+    const title = `Preview narrow ${Date.now()}`;
+    await createHeroPage(page, request, title, 'narrow-marker');
+    await openPageEditor(page, title);
+
+    const frame = page.frameLocator('#page-detail-preview-frame');
+    const editPanel = page.locator('#page-detail-edit-col');
+    const toggle = page.locator('#page-detail-edit-toggle');
+
+    // The preview fills the modal body and renders at the screen width: it already is the phone.
+    await expect(frame.getByText('narrow-marker')).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('#page-detail-preview-devices')).toBeHidden();
+    const widths = await page.locator('#page-detail-preview-stage').evaluate((stage) => ({
+      stage: stage.clientWidth,
+      frame: (stage.querySelector('iframe') as HTMLElement).offsetWidth,
+    }));
+    expect(widths.frame).toBe(widths.stage);
+
+    // The editor is a panel the button opens and closes.
+    await expect(editPanel).toBeHidden();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await toggle.click();
+    await expect(editPanel).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+
+    await setHeroSubtitle(page, 'narrow-edit-marker');
+    await toggle.click();
+    await expect(editPanel).toBeHidden();
+    await expect(frame.getByText('narrow-edit-marker')).toBeVisible({ timeout: 10_000 });
+  });
+});

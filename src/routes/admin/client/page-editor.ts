@@ -138,6 +138,8 @@ export function initPageEditor(): void {
   const previewStage = document.getElementById('page-detail-preview-stage');
   const previewError = document.getElementById('page-detail-preview-error');
   const previewDevices = document.getElementById('page-detail-preview-devices');
+  const editToggle = document.getElementById('page-detail-edit-toggle') as HTMLButtonElement | null;
+  const detailLayout = form?.querySelector<HTMLElement>('.cms-page-detail-layout') ?? null;
   const blocksListEl = document.getElementById(
     'page-detail-blocks-list',
   ) as HTMLUListElement | null;
@@ -173,6 +175,17 @@ export function initPageEditor(): void {
 
   function schedulePreview(): void {
     preview?.schedule();
+  }
+
+  /**
+   * Below 768px the preview fills the editor and the edit column is a panel over it (spec
+   * live-preview R10). Above it the class is inert: CSS shows both columns side by side.
+   */
+  function setEditorPanelOpen(open: boolean): void {
+    detailLayout?.classList.toggle('cms-page-detail-layout--editing', open);
+    if (!editToggle) return;
+    editToggle.setAttribute('aria-expanded', String(open));
+    editToggle.textContent = open ? ct('pageEditor.showPreview') : ct('pageEditor.showEditor');
   }
 
   let schemaMap: SchemaMap | null = null;
@@ -588,6 +601,9 @@ export function initPageEditor(): void {
     }
 
     renderBlocksList();
+    // The faulty field lives in the Blocks tab, which on a narrow screen sits in a closed panel.
+    switchTab('blocks');
+    setEditorPanelOpen(true);
     requestAnimationFrame(() => focusIssue(issue));
   }
 
@@ -830,6 +846,7 @@ export function initPageEditor(): void {
 
   function openEditorDialog(): void {
     switchTab('blocks');
+    setEditorPanelOpen(false);
     preview?.clear();
     openDialog(dialog);
     preview?.refresh();
@@ -1036,6 +1053,9 @@ export function initPageEditor(): void {
   form.addEventListener('input', schedulePreview);
   form.addEventListener('change', schedulePreview);
   dialog.addEventListener('close', () => preview?.clear());
+  editToggle?.addEventListener('click', () =>
+    setEditorPanelOpen(editToggle.getAttribute('aria-expanded') !== 'true'),
+  );
 
   imageUploadBtn?.addEventListener('click', () => imageFileInput?.click());
   imageFileInput?.addEventListener('change', () => {

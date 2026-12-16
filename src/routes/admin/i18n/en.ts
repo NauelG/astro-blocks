@@ -198,6 +198,8 @@ export const en = {
   'pageEditor.seoCanonicalPlaceholder': 'Leave empty to use page URL',
   'pageEditor.seoNofollow': 'Add nofollow',
   'pageEditor.editorTabs': 'Editor sections',
+  'pageEditor.showEditor': 'Edit',
+  'pageEditor.showPreview': 'Show preview',
 
   // ─── Live preview ─────────────────────────────────────────────────────────
   'livePreview.frameTitle': 'Page preview',
