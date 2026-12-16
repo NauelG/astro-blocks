@@ -29,6 +29,7 @@ import {
 } from './common.js';
 import { ct } from '../i18n/client.js';
 import { mountBlockForm, type BlockFormHandle, type ArrayLimitInfo } from './block-form.js';
+import { createLivePreview, type LivePreviewHandle } from './live-preview.js';
 import { uploadMedia } from './media-fetch.js';
 import { escapeAttr, escapeHtml } from '../../../utils/html-escape.js';
 
@@ -124,10 +125,19 @@ export function initPageEditor(): void {
   ) as HTMLButtonElement | null;
   const seoFields = document.getElementById('page-detail-seo-fields');
   const seoHiddenHint = document.getElementById('page-detail-seo-hidden-hint');
-  const tabInfo = document.getElementById('page-detail-tab-info') as HTMLButtonElement | null;
   const tabSeo = document.getElementById('page-detail-tab-seo') as HTMLButtonElement | null;
-  const panelInfo = document.getElementById('page-detail-panel-info');
-  const panelSeo = document.getElementById('page-detail-panel-seo');
+  const editorTabs = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('#page-detail-form [data-page-tab]'),
+  );
+  const editorTabPanels = Array.from(
+    document.querySelectorAll<HTMLElement>('#page-detail-form [data-page-tabpanel]'),
+  );
+  const previewFrame = document.getElementById(
+    'page-detail-preview-frame',
+  ) as HTMLIFrameElement | null;
+  const previewStage = document.getElementById('page-detail-preview-stage');
+  const previewError = document.getElementById('page-detail-preview-error');
+  const previewDevices = document.getElementById('page-detail-preview-devices');
   const blocksListEl = document.getElementById(
     'page-detail-blocks-list',
   ) as HTMLUListElement | null;
@@ -142,6 +152,28 @@ export function initPageEditor(): void {
 
   if (!dialog || !form || !blocksListEl) return;
   const blockList = blocksListEl;
+
+  const preview: LivePreviewHandle | null =
+    previewFrame && previewStage && previewError
+      ? createLivePreview({
+          frame: previewFrame,
+          stage: previewStage,
+          errorBanner: previewError,
+          deviceToolbar: previewDevices,
+          buildRequest: () => {
+            const { locale, title, slug, indexable, blocks, seo } = buildPagePayload();
+            return {
+              kind: 'page',
+              locale: locale || getActiveContentLocale('es'),
+              page: { title, slug, indexable, blocks, seo },
+            };
+          },
+        })
+      : null;
+
+  function schedulePreview(): void {
+    preview?.schedule();
+  }
 
   let schemaMap: SchemaMap | null = null;
   let blocksList: BlockInstance[] = [];
@@ -221,29 +253,25 @@ export function initPageEditor(): void {
     if (submitBtn) submitBtn.textContent = submitLabel;
   }
 
-  function switchToInfoTab(): void {
-    tabInfo?.classList.add('cms-page-detail-tab--active');
-    tabInfo?.setAttribute('aria-selected', 'true');
-    tabSeo?.classList.remove('cms-page-detail-tab--active');
-    tabSeo?.setAttribute('aria-selected', 'false');
-    panelInfo?.classList.add('cms-page-detail-tabpanel--active');
-    panelSeo?.classList.remove('cms-page-detail-tabpanel--active');
-  }
-
-  function switchToSeoTab(): void {
-    tabSeo?.classList.add('cms-page-detail-tab--active');
-    tabSeo?.setAttribute('aria-selected', 'true');
-    tabInfo?.classList.remove('cms-page-detail-tab--active');
-    tabInfo?.setAttribute('aria-selected', 'false');
-    panelSeo?.classList.add('cms-page-detail-tabpanel--active');
-    panelInfo?.classList.remove('cms-page-detail-tabpanel--active');
+  function switchTab(name: string): void {
+    for (const tab of editorTabs) {
+      const active = tab.dataset.pageTab === name;
+      tab.classList.toggle('cms-page-detail-tab--active', active);
+      tab.setAttribute('aria-selected', String(active));
+    }
+    for (const panel of editorTabPanels) {
+      panel.classList.toggle(
+        'cms-page-detail-tabpanel--active',
+        panel.dataset.pageTabpanel === name,
+      );
+    }
   }
 
   function toggleSeoVisibility(visible: boolean): void {
     seoFields?.classList.toggle('cms-hidden', !visible);
     seoHiddenHint?.classList.toggle('cms-hidden', visible);
     tabSeo?.classList.toggle('cms-hidden', !visible);
-    if (!visible && tabSeo?.classList.contains('cms-page-detail-tab--active')) switchToInfoTab();
+    if (!visible && tabSeo?.classList.contains('cms-page-detail-tab--active')) switchTab('info');
   }
 
   function updateStatusButtons(): void {
@@ -268,6 +296,7 @@ export function initPageEditor(): void {
       imageUploadBtn.textContent = hasImage
         ? ct('pageEditor.changeImage')
         : ct('pageEditor.uploadImage');
+    schedulePreview();
   }
 
   function summaryValue(value: unknown): string {
@@ -635,6 +664,7 @@ export function initPageEditor(): void {
         schemaItems: schema.items,
         values: block.props,
         onChange(_values, change) {
+          schedulePreview();
           // block-form has already mutated block.props in place.
           // If an inline error existed for this field, clear it and re-render the full block list.
           if (change?.propName) {
@@ -680,6 +710,7 @@ export function initPageEditor(): void {
         openBlockIndex = index + 1;
         inlineErrors.clear();
         renderBlocksList();
+        schedulePreview();
         showToast(ct('pageEditor.blockDuplicated'), 'info', 'Editor');
       });
     });
@@ -713,6 +744,7 @@ export function initPageEditor(): void {
 
         inlineErrors.clear();
         renderBlocksList();
+        schedulePreview();
         showToast(ct('pageEditor.blockDeleted'), 'info', 'Editor');
       });
     });
@@ -737,6 +769,7 @@ export function initPageEditor(): void {
         remapOpenArrayStateForBlockMove(event.oldIndex, event.newIndex);
         inlineErrors.clear();
         renderBlocksList();
+        schedulePreview();
       },
     });
   }
@@ -792,7 +825,14 @@ export function initPageEditor(): void {
     renderBlocksList();
     setFormTitle(ct('pageEditor.newPage'));
     updateStatusButtons();
+    openEditorDialog();
+  }
+
+  function openEditorDialog(): void {
+    switchTab('blocks');
+    preview?.clear();
     openDialog(dialog);
+    preview?.refresh();
   }
 
   async function openEdit(id: string): Promise<void> {
@@ -830,7 +870,7 @@ export function initPageEditor(): void {
     renderBlocksList();
     setFormTitle(ct('pageEditor.editPage'));
     updateStatusButtons();
-    openDialog(dialog);
+    openEditorDialog();
   }
 
   async function deletePage(id: string): Promise<void> {
@@ -931,6 +971,19 @@ export function initPageEditor(): void {
     };
   }
 
+  /** The editor's current state, as sent on save and, projected, to the live preview. */
+  function buildPagePayload() {
+    return {
+      locale: getActiveContentLocale('es') || undefined,
+      title: titleInput?.value || ct('pageEditor.defaultTitle'),
+      slug: slugInput?.value || '/',
+      status: statusInput?.value || 'draft',
+      indexable: indexableInput?.checked ?? true,
+      blocks: blocksList,
+      seo: buildSeoPayload(),
+    };
+  }
+
   async function submitForm(): Promise<void> {
     const validationIssue = validateCurrentBlocks();
     if (validationIssue) {
@@ -946,15 +999,7 @@ export function initPageEditor(): void {
     inlineErrors.clear();
 
     const id = idInput?.value?.trim() || '';
-    const payload = {
-      locale: getActiveContentLocale('es') || undefined,
-      title: titleInput?.value || ct('pageEditor.defaultTitle'),
-      slug: slugInput?.value || '/',
-      status: statusInput?.value || 'draft',
-      indexable: indexableInput?.checked ?? true,
-      blocks: blocksList,
-      seo: buildSeoPayload(),
-    };
+    const payload = buildPagePayload();
 
     try {
       await fetchOk(id ? `/cms/api/pages/${id}` : '/cms/api/pages', {
@@ -984,8 +1029,13 @@ export function initPageEditor(): void {
   pagesStatusFilter?.addEventListener('change', renderPagesTable);
 
   indexableInput?.addEventListener('change', () => toggleSeoVisibility(indexableInput.checked));
-  tabInfo?.addEventListener('click', switchToInfoTab);
-  tabSeo?.addEventListener('click', switchToSeoTab);
+  for (const tab of editorTabs) {
+    tab.addEventListener('click', () => switchTab(tab.dataset.pageTab || 'blocks'));
+  }
+  // Any typed or toggled value of the form (Info, SEO, block fields) refreshes the preview.
+  form.addEventListener('input', schedulePreview);
+  form.addEventListener('change', schedulePreview);
+  dialog.addEventListener('close', () => preview?.clear());
 
   imageUploadBtn?.addEventListener('click', () => imageFileInput?.click());
   imageFileInput?.addEventListener('change', () => {
@@ -1027,6 +1077,7 @@ export function initPageEditor(): void {
         openBlockIndex = blocksList.length - 1;
         inlineErrors.clear();
         renderBlocksList();
+        schedulePreview();
         closeDialog(blockSelectModal);
         showToast(ct('pageEditor.blockAdded', { name: schema.name || type }), 'success', 'Editor');
       });
@@ -1058,6 +1109,7 @@ export function initPageEditor(): void {
   window.addEventListener('cms:content-locale-change', () => {
     annotateStaticLocalizedLabels();
     renderBlocksList();
+    if (dialog.open) schedulePreview();
     void refreshPages().catch(reportFailure);
   });
   form.addEventListener('submit', (event) => {

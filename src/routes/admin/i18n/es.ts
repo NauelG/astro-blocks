@@ -193,6 +193,16 @@ export const es = {
   'pageEditor.seoDescriptionPlaceholder': '150–160 caracteres',
   'pageEditor.seoCanonicalPlaceholder': 'Dejar vacío para usar la URL de la página',
   'pageEditor.seoNofollow': 'Añadir nofollow',
+  'pageEditor.editorTabs': 'Secciones del editor',
+
+  // ─── Live preview ─────────────────────────────────────────────────────────
+  'livePreview.frameTitle': 'Vista previa de la página',
+  'livePreview.devices': 'Dispositivo de la vista previa',
+  'livePreview.desktop': 'Escritorio',
+  'livePreview.tablet': 'Tablet',
+  'livePreview.mobile': 'Móvil',
+  'livePreview.error':
+    'No se ha podido actualizar la vista previa. Se muestra la última versión correcta.',
 
   // ─── Redirects ────────────────────────────────────────────────────────────
   'redirects.eyebrow': 'Contenido',
