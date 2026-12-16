@@ -226,6 +226,53 @@
       },
       "createdAt": "2026-03-19T10:00:00.000Z",
       "updatedAt": "2026-03-19T10:00:00.000Z"
+    },
+    {
+      "id": "draft-page",
+      "title": {
+        "es": "Borrador de ejemplo",
+        "en": "Sample draft"
+      },
+      "slug": {
+        "es": "/borrador",
+        "en": "/draft"
+      },
+      "status": {
+        "es": "draft",
+        "en": "draft"
+      },
+      "indexable": {
+        "es": false,
+        "en": false
+      },
+      "seo": {
+        "title": {},
+        "description": {},
+        "canonical": {},
+        "image": {},
+        "nofollow": {
+          "es": false,
+          "en": false
+        }
+      },
+      "blocks": [
+        {
+          "type": "Hero",
+          "props": {
+            "title": {
+              "es": "Página sin publicar",
+              "en": "Unpublished page"
+            },
+            "subtitle": {
+              "es": "La web pública no sirve esta página, pero la vista previa del editor la muestra con tus cambios sin guardar.",
+              "en": "The public site does not serve this page, but the editor's live preview shows it with your unsaved changes."
+            }
+          }
+        }
+      ],
+      "publishedAt": {},
+      "createdAt": "2026-12-16T10:00:00.000Z",
+      "updatedAt": "2026-12-16T10:00:00.000Z"
     }
   ]
 }
