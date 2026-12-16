@@ -207,6 +207,8 @@ export const en = {
   'livePreview.desktop': 'Desktop',
   'livePreview.tablet': 'Tablet',
   'livePreview.mobile': 'Mobile',
+  'livePreview.showOn': 'Show on',
+  'livePreview.homePage': 'Home page',
   'livePreview.error': 'The preview could not be updated. Showing the last version that rendered.',
 
   // ─── Redirects ────────────────────────────────────────────────────────────

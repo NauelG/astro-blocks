@@ -96,8 +96,32 @@ const t = createT(uiLocale);
 
   <DetailModal id="global-block-detail-modal" title={t('globalBlocks.title')} large>
     <form id="global-block-detail-form" class="cms-form cms-global-block-detail-form">
-      <div id="global-block-form-container"></div>
-      <p id="global-block-error" class="cms-hidden cms-hint cms-hint-error" role="alert"></p>
+      <div class="cms-page-detail-layout">
+        <button type="button" id="global-block-edit-toggle" class="cms-btn cms-btn-primary cms-page-detail-edit-toggle" aria-controls="global-block-edit-col" aria-expanded="false">{t('pageEditor.showEditor')}</button>
+        <div id="global-block-edit-col" class="cms-page-detail-col cms-page-detail-col--edit">
+          <div id="global-block-form-container"></div>
+          <p id="global-block-error" class="cms-hidden cms-hint cms-hint-error" role="alert"></p>
+        </div>
+        <div class="cms-page-detail-col cms-page-detail-col--preview cms-live-preview">
+          <div class="cms-live-preview-bar">
+            <div class="cms-field cms-live-preview-page">
+              <label for="global-block-preview-page">{t('livePreview.showOn')}</label>
+              <select id="global-block-preview-page">
+                <option value="">{t('livePreview.homePage')}</option>
+              </select>
+            </div>
+            <div class="cms-live-preview-toolbar" id="global-block-preview-devices" role="group" aria-label={t('livePreview.devices')}>
+              <button type="button" class="cms-live-preview-device" data-preview-device="desktop" aria-pressed="true">{t('livePreview.desktop')}</button>
+              <button type="button" class="cms-live-preview-device" data-preview-device="tablet" aria-pressed="false">{t('livePreview.tablet')}</button>
+              <button type="button" class="cms-live-preview-device" data-preview-device="mobile" aria-pressed="false">{t('livePreview.mobile')}</button>
+            </div>
+          </div>
+          <p id="global-block-preview-error" class="cms-live-preview-error cms-hidden" role="status">{t('livePreview.error')}</p>
+          <div id="global-block-preview-stage" class="cms-live-preview-stage">
+            <iframe id="global-block-preview-frame" class="cms-live-preview-frame" title={t('livePreview.frameTitle')} sandbox="allow-same-origin"></iframe>
+          </div>
+        </div>
+      </div>
     </form>
     <button type="button" class="cms-btn cms-btn-secondary" slot="actions-left" id="global-block-cancel-btn">{t('common.cancel')}</button>
     <button type="submit" form="global-block-detail-form" class="cms-btn cms-btn-primary" slot="actions-right" id="global-block-submit-btn">{t('common.save')}</button>

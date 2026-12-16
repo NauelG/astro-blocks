@@ -434,6 +434,8 @@ Field types available in `items`: `string`, `text`, `number`, `boolean`, `image`
 
 The page editor shows the page next to the form while you edit it. The preview is rendered on the server by **your** layout, block components and global blocks — the same code that renders the public page — from the editor's unsaved state, so it works for drafts and for pages that have not been saved yet. It refreshes about half a second after each change and follows the active content language.
 
+The global-block editor has the same preview: a real page of the site (the home page by default, or any page picked in **Show on**, drafts included) with the block being edited swapped for its unsaved values. Every other global block keeps its saved values.
+
 | Control | Behavior |
 | --- | --- |
 | Device | **Desktop** (the column width, at least 1280px, scaled to fit), **Tablet** (768px) or **Mobile** (375px). |
@@ -654,7 +656,7 @@ Injected by the plugin via `injectRoute` — do **not** re-create them in `src/p
 | `/cms/languages` | Content languages |
 | `/cms/cache` | Invalidate AstroBlocks cache |
 | `/cms/import-export` | Export a backup `.zip` or import one to restore content (owner only) |
-| `/cms/preview` | Live preview render for the page editor (authenticated `POST`, always server-rendered) — do not call directly |
+| `/cms/preview` | Live preview render for the page and global-block editors (authenticated `POST`, always server-rendered) — do not call directly |
 | `/cms/api/[...path]` | Internal API used by the admin UI — do not call directly |
 
 ## Deployment

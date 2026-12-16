@@ -203,6 +203,8 @@ export const es = {
   'livePreview.desktop': 'Escritorio',
   'livePreview.tablet': 'Tablet',
   'livePreview.mobile': 'Móvil',
+  'livePreview.showOn': 'Ver en',
+  'livePreview.homePage': 'Página de inicio',
   'livePreview.error':
     'No se ha podido actualizar la vista previa. Se muestra la última versión correcta.',
 

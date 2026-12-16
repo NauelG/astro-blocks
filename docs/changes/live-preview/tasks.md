@@ -163,10 +163,10 @@ proponiendo la funcionalidad.
 
 `feat(admin): live preview in the global-block editor`
 
-- [ ] **T10.1 — e2e primero (rojo).** `e2e/global-block-preview.spec.ts`: editar `header-cta` → la
+- [x] **T10.1 — e2e primero (rojo).** `e2e/global-block-preview.spec.ts`: editar `header-cta` → la
       cabecera de la home en la preview lo refleja; "Ver en" otra página → cambia la página;
       el guardado no se ve afectado.
-- [ ] **T10.2 — Implementar (verde).** Columna de preview y selector de página en el editor de
+- [x] **T10.2 — Implementar (verde).** Columna de preview y selector de página en el editor de
       global blocks, reutilizando `live-preview.ts` con `kind: 'global-block'`.
 
 ---
