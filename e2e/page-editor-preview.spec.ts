@@ -117,6 +117,9 @@ test.describe('Page editor live preview', () => {
     await setHeroSubtitle(page, 'after-edit-marker');
     await expect(frame.getByText('after-edit-marker')).toBeVisible({ timeout: 10_000 });
 
+    // Links are inert from the first byte, not only once the panel's listener is attached on load.
+    await expect(frame.locator('head > base[target="_blank"]')).toHaveCount(1);
+
     // The playground Layout always renders its language switcher as links.
     await frame.locator('a[href]').first().click();
     await page.waitForTimeout(500);
@@ -147,6 +150,44 @@ test.describe('Page editor live preview', () => {
     await setHeroSubtitle(page, 'recovered-marker');
     await expect(frame.getByText('recovered-marker')).toBeVisible({ timeout: 10_000 });
     await expect(page.locator('#page-detail-preview-error')).toBeHidden();
+  });
+
+  test('keeps the reader where they were across a re-render', async ({ page, request }) => {
+    await login(page);
+    const title = `Preview scroll ${Date.now()}`;
+    // Enough Hero blocks to make the preview scroll.
+    const token = await page.evaluate(
+      () => (window as unknown as { getCmsToken?: () => string }).getCmsToken?.() ?? '',
+    );
+    const blocks = Array.from({ length: 8 }, (_, index) => ({
+      type: 'Hero',
+      props: { title: `Scroll block ${index}`, subtitle: index === 0 ? 'scroll-before' : '' },
+    }));
+    const created = await request.post('/cms/api/pages', {
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      data: { locale: 'es', title, slug: `/preview-scroll-${Date.now()}`, status: 'draft', blocks },
+    });
+    expect(created.ok()).toBeTruthy();
+    await openPageEditor(page, title);
+
+    const frame = page.frameLocator('#page-detail-preview-frame');
+    await expect(frame.getByText('scroll-before')).toBeVisible({ timeout: 10_000 });
+    const iframe = page.locator('#page-detail-preview-frame');
+    await iframe.evaluate((element) =>
+      (element as HTMLIFrameElement).contentWindow?.scrollTo(0, 900),
+    );
+    const before = await iframe.evaluate(
+      (element) => (element as HTMLIFrameElement).contentWindow?.scrollY ?? 0,
+    );
+    expect(before).toBeGreaterThan(0);
+
+    await setHeroSubtitle(page, 'scroll-after');
+    await expect(frame.getByText('scroll-after')).toBeAttached({ timeout: 10_000 });
+    await expect
+      .poll(() =>
+        iframe.evaluate((element) => (element as HTMLIFrameElement).contentWindow?.scrollY ?? 0),
+      )
+      .toBe(before);
   });
 
   test('renders at the width of the chosen device', async ({ page, request }) => {

@@ -3,6 +3,7 @@ Copyright (c) 2026 Nauel Gómez Gamero
 Licensed under the Business Source License 1.1
 */
 
+import { withInertNavigation } from '../../../utils/preview-html.js';
 import { authHeaders } from './common.js';
 
 /** The devices the preview can emulate (spec live-preview R12). */
@@ -73,7 +74,11 @@ export function createLivePreview(options: LivePreviewOptions): LivePreviewHandl
   let device: PreviewDevice = 'desktop';
   let timer: ReturnType<typeof setTimeout> | null = null;
   let inFlight: AbortController | null = null;
+  // Where the reader was, restored on the next `load`. Read only from a document that has loaded:
+  // one still loading has not been scrolled back yet and reports 0, which would lose the position
+  // when two renders land before the first one finishes loading.
   let pendingScrollY = 0;
+  let frameLoaded = false;
 
   /**
    * Fits the iframe into the stage: it renders at the device width and is scaled down when the
@@ -100,12 +105,14 @@ export function createLivePreview(options: LivePreviewOptions): LivePreviewHandl
 
   /**
    * Makes the preview inert: links and forms of the consumer's site must not navigate or submit
-   * (spec live-preview R13). The iframe is same-origin, so the panel can reach its document even
-   * though the iframe's own scripts never run.
+   * (spec live-preview R13). `withInertNavigation` already blocks them while the document loads;
+   * this also covers a link that names its own target. The iframe is same-origin, so the panel can
+   * reach its document even though the iframe's own scripts never run.
    */
   function onFrameLoad(): void {
     const doc = frame.contentDocument;
     if (!doc) return;
+    frameLoaded = true;
     doc.addEventListener(
       'click',
       (event) => {
@@ -151,8 +158,9 @@ export function createLivePreview(options: LivePreviewOptions): LivePreviewHandl
         setError(true);
         return;
       }
-      pendingScrollY = frame.contentWindow?.scrollY ?? 0;
-      frame.srcdoc = html;
+      if (frameLoaded) pendingScrollY = frame.contentWindow?.scrollY ?? 0;
+      frameLoaded = false;
+      frame.srcdoc = withInertNavigation(html);
       setError(false);
     } catch (error) {
       if (
@@ -204,6 +212,7 @@ export function createLivePreview(options: LivePreviewOptions): LivePreviewHandl
       cancel();
       stage.removeAttribute('aria-busy');
       pendingScrollY = 0;
+      frameLoaded = false;
       frame.srcdoc = '';
       setError(false);
     },
