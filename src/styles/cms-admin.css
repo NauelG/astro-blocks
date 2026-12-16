@@ -84,6 +84,12 @@ Licensed under the Business Source License 1.1
   --cms-sidebar-bg: #ffffff;
   /* Transición unificada — snappy, no lag */
   --cms-transition: 120ms ease;
+  /* Paneles que entran deslizando (sidebar móvil, panel de edición del editor con preview) */
+  --cms-drawer-duration: 180ms;
+  /* Aviso — ámbar suave, independiente del tema (DESIGN §1.2) */
+  --cms-warning-bg: #fffbeb;
+  --cms-warning-border: #fde68a;
+  --cms-warning-color: #92400e;
   /* Badge semantic colors */
   --cms-badge-published-bg: #dcfce7;
   --cms-badge-published-color: #15803d;
@@ -2341,9 +2347,9 @@ Licensed under the Business Source License 1.1
   margin: 0;
   padding: 0.4rem 0.65rem;
   font-size: 0.75rem;
-  color: #92400e;
-  background: #fffbeb;
-  border: 1px solid #fde68a;
+  color: var(--cms-warning-color);
+  background: var(--cms-warning-bg);
+  border: 1px solid var(--cms-warning-border);
   border-radius: var(--cms-radius-base);
   flex-shrink: 0;
 }
@@ -2408,15 +2414,15 @@ Licensed under the Business Source License 1.1
     transform: translateX(100%);
     visibility: hidden;
     transition:
-      transform 180ms ease,
-      visibility 0s linear 180ms;
+      transform var(--cms-drawer-duration) ease,
+      visibility 0s linear var(--cms-drawer-duration);
   }
 
   .cms-page-detail-layout--editing .cms-page-detail-col--edit {
     transform: none;
     visibility: visible;
     transition:
-      transform 180ms ease,
+      transform var(--cms-drawer-duration) ease,
       visibility 0s;
   }
 
@@ -4338,7 +4344,7 @@ Licensed under the Business Source License 1.1
     max-width: none;
     max-height: calc(100vh - 1.6rem);
     transform: translateX(calc(-100% - 1rem));
-    transition: transform 180ms ease;
+    transition: transform var(--cms-drawer-duration) ease;
   }
 
   .cms-sidebar--open {
@@ -4354,7 +4360,7 @@ Licensed under the Business Source License 1.1
     background: rgba(15, 23, 42, 0.32);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 180ms ease;
+    transition: opacity var(--cms-drawer-duration) ease;
   }
 
   .cms-sidebar-overlay--visible {

@@ -98,8 +98,9 @@ export function initGlobalBlocksEditor(): void {
   }
 
   /**
-   * Fills the "Show on" selector with the pages of the content locale. Best effort: without the
-   * list the preview still works on the home page, so a failure only leaves that option.
+   * Fills the "Show on" selector with the pages of the content locale. Without the list the
+   * preview still works on the home page, so a failure leaves only that option — and says so,
+   * rather than leaving a selector that looks as if the site had no pages.
    */
   async function loadPreviewPages(): Promise<void> {
     if (!pageSelect) return;
@@ -111,8 +112,12 @@ export function initGlobalBlocksEditor(): void {
         { headers: authHeaders(false) },
       );
       pages = data.pages ?? [];
-    } catch {
-      // Keep only the home option.
+    } catch (error) {
+      showToast(
+        error instanceof Error && error.message ? error.message : ct('errors.loadPagesFailed'),
+        'error',
+        ct('globalBlocks.title'),
+      );
     }
     while (pageSelect.options.length > 1) pageSelect.remove(1);
     for (const page of pages) {

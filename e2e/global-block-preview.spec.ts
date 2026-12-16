@@ -97,6 +97,30 @@ test.describe('Global-block editor live preview', () => {
     await expect(frame.getByText('gb-cta-marker')).toBeVisible();
   });
 
+  test('says so when the page list fails, and still previews on the home', async ({ page }) => {
+    await login(page);
+    await page.route('**/cms/api/pages?**', (route) =>
+      route.fulfill({
+        status: 500,
+        contentType: 'application/json',
+        body: JSON.stringify({ error: 'pages-list-failure-marker' }),
+      }),
+    );
+    await openHeaderEditor(page);
+
+    await expect(
+      page.locator('#cms-toast-region .cms-toast-message', {
+        hasText: 'pages-list-failure-marker',
+      }),
+    ).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('#global-block-preview-page option')).toHaveCount(1);
+
+    await page.locator('#global-block-form-container [data-prop="ctaLabel"]').fill('gb-home-only');
+    await expect(
+      page.frameLocator('#global-block-preview-frame').getByText('gb-home-only'),
+    ).toBeVisible({ timeout: 10_000 });
+  });
+
   test('saving is unaffected by the preview', async ({ page }) => {
     await login(page);
     await openHeaderEditor(page);
