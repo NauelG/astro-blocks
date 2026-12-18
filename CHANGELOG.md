@@ -9,6 +9,27 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [4.2.0] - 2026-12-18
+
+### Title
+
+Live preview in the page and global-block editors
+
+### Added
+
+- **The page editor shows the page beside the form while you edit it.** The preview is rendered on the server by your own layout, block components and global blocks, from the editor's unsaved state, so it works for drafts and for pages not saved yet. It refreshes about half a second after each change, follows the active content language, and offers desktop, tablet and mobile widths. Below 768px the preview takes the whole screen and the editor slides in from the side. (#194)
+- **The global-block editor has the same preview.** It renders a real page of the site (the home page by default, or any page picked in **Show on**, drafts included) with the block being edited swapped for its unsaved values. Nothing is written until Save. (#194)
+- **`POST /cms/preview`, an authenticated route that renders the preview.** It uses the same credential as `/cms/api/*`, is server-rendered even with `publicRendering: 'static'`, never caches, persists nothing and does not set the locale cookie. It is internal to the admin panel: do not call it directly. (#194)
+
+### Changed
+
+- **Public pages and the preview now share one render core.** Block localisation, SEO resolution and the layout/component loop live in a single internal component, so the preview cannot drift from the public site. The public HTML is unchanged. (#194)
+
+### Fixed
+
+- **Release and dev scripts no longer fail with `spawn EINVAL` on Windows.** npm and `tsc` are now run through Node. (#194)
+- **Admin CSS text mangled by an encoding error is restored.** (#194)
+
 ## [4.1.4] - 2026-10-29
 
 ### Title
