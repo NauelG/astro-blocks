@@ -173,5 +173,5 @@ proponiendo la funcionalidad.
 
 ## Cierre (tras el merge del PR)
 
-- [ ] **Archive.** `spec-delta.md` → `docs/specs/live-preview.md`; ADR-0043 a `Status: Accepted`;
+- [x] **Archive.** `spec-delta.md` → `docs/specs/live-preview.md`; ADR-0043 a `Status: Accepted`;
       mover `docs/changes/live-preview/` a `docs/changes/archive/<fecha>-live-preview/`.

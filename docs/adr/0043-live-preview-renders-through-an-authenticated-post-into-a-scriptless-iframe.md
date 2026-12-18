@@ -5,7 +5,7 @@ Licensed under the Business Source License 1.1
 
 # 0043 — Live preview renders through an authenticated POST into a scriptless iframe
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-15
 - **Deciders:** Mar Manzano
 - **Source:** docs/changes/live-preview
