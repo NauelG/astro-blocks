@@ -69,7 +69,7 @@ A snapshot of what AstroBlocks provides, grouped by area. Full behavior for each
 | Area | Highlights |
 | --- | --- |
 | **Admin** | Compact CMS dashboard with project status, quick actions and recent activity; site import/export (backup and restore selected content units). |
-| **Editor** | Page block editor that composes your own Astro components; typed block schema contract; schema-driven, locale-aware global blocks. |
+| **Editor** | Page block editor that composes your own Astro components, with a live preview of unsaved changes rendered by your real layout; typed block schema contract; schema-driven, locale-aware global blocks. |
 | **Publishing** | Draft / published / archived page workflow; server or static public rendering. |
 | **SEO** | Per-page title, description, canonical, image and indexability; `robots.txt` and `sitemap-index.xml` generated from CMS content. |
 | **Navigation** | Visual nested menus builder with selector-based access; 301/302 redirect rules manager (SSR mode). |
@@ -430,6 +430,23 @@ Field types available in `items`: `string`, `text`, `number`, `boolean`, `image`
 
 > **Gotcha — keep schemas in a separate file.** Importing a `.astro` file directly from `astro.config` can fail with a parse error because the config is evaluated before `.astro` files are processed as components. Define the schema in a `.schema.ts`/`.schema.mjs` file next to the component and pass the component path with `new URL('./Name.astro', import.meta.url).href`. See the [FAQ entry](#faq).
 
+### Live Preview
+
+The page editor shows the page next to the form while you edit it. The preview is rendered on the server by **your** layout, block components and global blocks — the same code that renders the public page — from the editor's unsaved state, so it works for drafts and for pages that have not been saved yet. It refreshes about half a second after each change and follows the active content language.
+
+The global-block editor has the same preview: a real page of the site (the home page by default, or any page picked in **Show on**, drafts included) with the block being edited swapped for its unsaved values. Every other global block keeps its saved values.
+
+| Control | Behavior |
+| --- | --- |
+| Device | **Desktop** (the column width, at least 1280px, scaled to fit), **Tablet** (768px) or **Mobile** (375px). |
+| Links and forms | Inert: clicking a link or submitting a form inside the preview does nothing. |
+| Render errors | The last preview that rendered stays on screen, with a notice, until the next successful render. |
+
+Known differences from the public page:
+
+- **Your site's JavaScript does not run in the preview.** Styles, fonts and images load; a carousel or an interactive island shows its initial server-rendered state. This keeps the editor's session out of reach of site scripts.
+- **`Astro.url` is the preview URL (`/cms/preview`), not the page URL.** A layout that highlights the active menu item by comparing `Astro.url` will not highlight it. AstroBlocks' own helpers (`GlobalBlock`, the `i18n` layout prop) use the previewed locale, not the URL.
+
 ### Global Blocks
 
 Global blocks are reusable **singleton** content sections (headers, footers, banners) edited once and rendered anywhere. Each declared slug is bound to a `BlockSchema` at declaration time and stores exactly one set of props.
@@ -639,6 +656,7 @@ Injected by the plugin via `injectRoute` — do **not** re-create them in `src/p
 | `/cms/languages` | Content languages |
 | `/cms/cache` | Invalidate AstroBlocks cache |
 | `/cms/import-export` | Export a backup `.zip` or import one to restore content (owner only) |
+| `/cms/preview` | Live preview render for the page and global-block editors (authenticated `POST`, always server-rendered) — do not call directly |
 | `/cms/api/[...path]` | Internal API used by the admin UI — do not call directly |
 
 ## Deployment

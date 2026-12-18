@@ -1,0 +1,163 @@
+---
+/*
+Copyright (c) 2026 Nauel Gómez Gamero
+Licensed under the Business Source License 1.1
+*/
+
+// POST /cms/preview — renders the editor's UNSAVED state with the consumer's real Layout and blocks
+// (spec live-preview, ADR-0043). It lives outside routes/admin on purpose: admin pages are shells
+// that cannot authenticate and so ship no data (ADR-0037), whereas this route authenticates every
+// request with the same credential as /cms/api/* and only then reads the stores.
+
+import { getAuth } from '../api/handlers/auth-core.js';
+import { getDefaultLocale, getPageLocaleViewStrict, getPageSlugStrict, loadLanguages, loadPages, loadSite } from '../api/data.js';
+import { normalizeLocaleCode } from '../utils/localization.js';
+import { PREVIEW_MAX_BODY_BYTES, parsePreviewRequest, type PreviewPagePayload } from '../utils/preview-request.js';
+import { setPreviewContext } from '../utils/preview-context.js';
+import { buildLocalizedPath, slugToPath } from '../utils/slug.js';
+import PageView from './PageView.astro';
+import type { Page, PageLocaleView } from '../types/index.js';
+
+export const prerender = false;
+
+// No `process.env.ASTRO_BLOCKS_PROJECT_ROOT` assignment here, unlike page.astro: this route must
+// read exactly the stores the /cms/api/* route that authenticates it reads, so it resolves the
+// project root the same way the API does (data.ts: process.env, then cwd).
+
+/**
+ * Builds a bodyless response: a refused preview must never carry a render.
+ *
+ * @param status - The HTTP status code.
+ * @returns The empty, uncacheable response.
+ */
+function emptyResponse(status: number): Response {
+  return new Response(null, { status, headers: { 'Cache-Control': 'no-store' } });
+}
+
+/**
+ * Reads the request body as text, refusing it once it is larger than the preview limit.
+ *
+ * @param request - The incoming request.
+ * @returns The body text, or `null` when it exceeds `PREVIEW_MAX_BODY_BYTES`.
+ */
+async function readBoundedBody(request: Request): Promise<string | null> {
+  const declaredLength = Number(request.headers.get('content-length') ?? '0');
+  if (declaredLength > PREVIEW_MAX_BODY_BYTES) return null;
+  const text = await request.text();
+  return new TextEncoder().encode(text).byteLength > PREVIEW_MAX_BODY_BYTES ? null : text;
+}
+
+/**
+ * Parses JSON without throwing.
+ *
+ * @param text - The raw body.
+ * @returns The parsed value, or `undefined` when the text is not JSON.
+ */
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Turns the unsaved page state sent by the page editor into the view PageView paints.
+ *
+ * @param payload - The page payload of a page preview.
+ * @param locale - The previewed locale.
+ * @returns The page view; it never exists in the store, so it carries a placeholder id.
+ */
+function viewFromPayload(payload: PreviewPagePayload, locale: string): PageLocaleView {
+  return {
+    id: 'preview',
+    locale,
+    title: payload.title,
+    slug: payload.slug,
+    status: 'draft',
+    indexable: payload.indexable,
+    seo: payload.seo,
+    blocks: payload.blocks,
+  };
+}
+
+/**
+ * Picks the stored page a global block is previewed on, in ANY status: a draft is as valid a
+ * place to check a header as a published page.
+ *
+ * @param pages - Every stored page.
+ * @param pageId - The page the editor chose, if any.
+ * @param locale - The previewed locale.
+ * @returns The chosen page, the locale's home when none was chosen (or `null` if it has no home),
+ *   or `undefined` when the chosen page does not exist.
+ */
+function findPreviewHost(pages: Page[], pageId: string | undefined, locale: string): Page | null | undefined {
+  if (pageId !== undefined) return pages.find((page) => page.id === pageId);
+  // A page with no slug in this locale is not this locale's home, as on the public route
+  // (getPageBySlugStrict): defaulting its missing slug to '/' would host the preview on it.
+  return (
+    pages.find((page) => {
+      const slug = getPageSlugStrict(page, locale);
+      return Boolean(slug) && slugToPath(slug ?? '/') === '/';
+    }) ?? null
+  );
+}
+
+/**
+ * Tells whether the request declares a JSON body (spec live-preview R4). Media-type parameters
+ * such as `charset` are allowed.
+ *
+ * @param request - The incoming request.
+ * @returns `true` for `application/json`.
+ */
+function isJsonRequest(request: Request): boolean {
+  const mediaType = (request.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
+  return mediaType === 'application/json';
+}
+
+if (Astro.request.method !== 'POST') return emptyResponse(405);
+if (!(await getAuth(Astro.request))) return emptyResponse(401);
+if (!isJsonRequest(Astro.request)) return emptyResponse(400);
+
+const bodyText = await readBoundedBody(Astro.request);
+if (bodyText === null) return emptyResponse(413);
+
+const parsed = parsePreviewRequest(parseJson(bodyText));
+if (!parsed.ok) return emptyResponse(400);
+const previewRequest = parsed.request;
+
+const [site, languagesData, pagesData] = await Promise.all([loadSite(), loadLanguages(), loadPages()]);
+const defaultLocale = getDefaultLocale(languagesData);
+const enabledLocales = languagesData.languages
+  .filter((language) => language.enabled !== false)
+  .map((language) => normalizeLocaleCode(language.code));
+const locale = normalizeLocaleCode(previewRequest.locale);
+if (!enabledLocales.includes(locale)) return emptyResponse(400);
+
+let view: PageLocaleView;
+if (previewRequest.kind === 'page') {
+  view = viewFromPayload(previewRequest.page, locale);
+} else {
+  const host = findPreviewHost(pagesData.pages, previewRequest.pageId, locale);
+  if (host === undefined) return emptyResponse(404);
+  // No home in this locale yet: the global block still previews inside the site's Layout.
+  view = host ? getPageLocaleViewStrict(host, locale) : viewFromPayload({ title: '', slug: '/', indexable: true, seo: {}, blocks: [] }, locale);
+}
+
+const i18n = {
+  locale,
+  defaultLocale,
+  alternates: [{ locale, path: slugToPath(buildLocalizedPath(view.slug, locale, defaultLocale)) }],
+};
+
+setPreviewContext(Astro.locals, {
+  locale,
+  ...(previewRequest.kind === 'global-block'
+    ? { globalBlockOverride: { slug: previewRequest.slug, props: previewRequest.props } }
+    : {}),
+});
+Astro.cache.set(false);
+Astro.response.headers.set('Cache-Control', 'no-store');
+---
+
+<PageView page={view} locale={locale} defaultLocale={defaultLocale} enabledLocales={enabledLocales} site={site} i18n={i18n} showUnknownBlocks />

@@ -644,6 +644,9 @@ export default function astroBlocks(options: AstroBlocksOptions): AstroIntegrati
           entrypoint: resolveCms('admin/import-export.astro'),
         });
 
+        // Authenticated render of the editor's unsaved state (ADR-0043). Not an admin shell:
+        // it lives outside routes/admin because it reads stores after authenticating.
+        injectRoute({ pattern: '/cms/preview', entrypoint: resolveCms('preview.astro') });
         injectRoute({ pattern: '/sitemap-index.xml', entrypoint: resolveCms('sitemap-get.js') });
         injectRoute({ pattern: '/robots.txt', entrypoint: resolveCms('robots-get.js') });
         injectRoute({ pattern: '/cms/api/[...path]', entrypoint: resolveCms('api/catchall.js') });

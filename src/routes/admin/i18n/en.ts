@@ -197,6 +197,19 @@ export const en = {
   'pageEditor.seoDescriptionPlaceholder': '150–160 characters',
   'pageEditor.seoCanonicalPlaceholder': 'Leave empty to use page URL',
   'pageEditor.seoNofollow': 'Add nofollow',
+  'pageEditor.editorTabs': 'Editor sections',
+  'pageEditor.showEditor': 'Edit',
+  'pageEditor.showPreview': 'Show preview',
+
+  // ─── Live preview ─────────────────────────────────────────────────────────
+  'livePreview.frameTitle': 'Page preview',
+  'livePreview.devices': 'Preview device',
+  'livePreview.desktop': 'Desktop',
+  'livePreview.tablet': 'Tablet',
+  'livePreview.mobile': 'Mobile',
+  'livePreview.showOn': 'Show on',
+  'livePreview.homePage': 'Home page',
+  'livePreview.error': 'The preview could not be updated. Showing the last version that rendered.',
 
   // ─── Redirects ────────────────────────────────────────────────────────────
   'redirects.eyebrow': 'Content',

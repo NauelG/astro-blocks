@@ -84,6 +84,12 @@ Licensed under the Business Source License 1.1
   --cms-sidebar-bg: #ffffff;
   /* Transición unificada — snappy, no lag */
   --cms-transition: 120ms ease;
+  /* Paneles que entran deslizando (sidebar móvil, panel de edición del editor con preview) */
+  --cms-drawer-duration: 180ms;
+  /* Aviso — ámbar suave, independiente del tema (DESIGN §1.2) */
+  --cms-warning-bg: #fffbeb;
+  --cms-warning-border: #fde68a;
+  --cms-warning-color: #92400e;
   /* Badge semantic colors */
   --cms-badge-published-bg: #dcfce7;
   --cms-badge-published-color: #15803d;
@@ -2152,8 +2158,9 @@ Licensed under the Business Source License 1.1
   opacity: 0.7;
 }
 
-/* --- Page detail modal: dos columnas (info | bloques) --- */
-.cms-detail-modal--large .cms-page-detail-form {
+/* --- Editores con preview (páginas, global blocks): dos columnas (edición ⅓ | vista previa ⅔) --- */
+.cms-detail-modal--large .cms-page-detail-form,
+.cms-detail-modal--large .cms-global-block-detail-form {
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -2162,9 +2169,9 @@ Licensed under the Business Source License 1.1
 
 .cms-page-detail-layout {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(360px, 1fr) minmax(0, 2fr);
   grid-template-rows: minmax(0, 1fr);
-  gap: 1.5rem;
+  gap: var(--cms-space-6);
   align-items: stretch;
   flex: 1;
   min-height: 0;
@@ -2172,6 +2179,7 @@ Licensed under the Business Source License 1.1
 
 .cms-page-detail-col {
   min-height: 0;
+  padding: 0.4rem 0.2rem 0.2rem;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--cms-border, #e5e7eb) transparent;
@@ -2194,7 +2202,7 @@ Licensed under the Business Source License 1.1
   background: var(--cms-border-strong, #d1d5db);
 }
 
-.cms-page-detail-col--info {
+.cms-page-detail-col--edit {
   padding-right: 0.25rem;
 }
 
@@ -2207,7 +2215,7 @@ Licensed under the Business Source License 1.1
 }
 
 .cms-page-detail-tab {
-  padding: 0.375rem 0.75rem;
+  padding: 0.55rem 0.85rem;
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--cms-text-muted, #6b7280);
@@ -2216,7 +2224,7 @@ Licensed under the Business Source License 1.1
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
   cursor: pointer;
-  border-radius: 0;
+  border-radius: var(--cms-radius-base) var(--cms-radius-base) 0 0;
   outline: none;
   box-shadow: none;
   transition:
@@ -2239,6 +2247,7 @@ Licensed under the Business Source License 1.1
 
 .cms-page-detail-tab--active {
   color: var(--cms-primary, #333);
+  background: color-mix(in srgb, var(--cms-primary, #333) 6%, #fff);
   border-bottom: 2px solid var(--cms-primary, #333);
 }
 
@@ -2254,23 +2263,176 @@ Licensed under the Business Source License 1.1
   margin-bottom: 0.5rem;
 }
 
-.cms-page-detail-col--blocks {
-  border-left: 1px solid var(--cms-border, #e5e7eb);
-  padding-left: 1.5rem;
-}
-
-.cms-page-detail-col--blocks .cms-blocks-section {
+.cms-page-detail-tabpanel .cms-blocks-section {
   margin-top: 0.25rem;
 }
 
+/* --- Live preview (spec live-preview R10–R14) --- */
+.cms-live-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cms-space-2);
+  overflow: hidden;
+}
+
+.cms-live-preview-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--cms-space-2);
+  flex-shrink: 0;
+}
+
+.cms-live-preview-bar .cms-live-preview-page {
+  display: flex;
+  align-items: center;
+  gap: var(--cms-space-2);
+  margin: 0 auto 0 0;
+}
+
+.cms-live-preview-page label {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--cms-text-muted);
+  white-space: nowrap;
+}
+
+.cms-live-preview-page select {
+  min-width: 12rem;
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+.cms-live-preview-toolbar {
+  display: inline-flex;
+  align-self: flex-end;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--cms-border, #e5e7eb);
+  border-radius: var(--cms-radius-base);
+  background: var(--cms-surface-alt);
+  flex-shrink: 0;
+}
+
+.cms-live-preview-device {
+  width: auto;
+  margin: 0;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--cms-text-muted, #6b7280);
+  background: transparent;
+  border: none;
+  border-radius: var(--cms-radius-base);
+  box-shadow: none;
+  cursor: pointer;
+  transition:
+    color var(--cms-transition),
+    background-color var(--cms-transition);
+}
+
+.cms-live-preview-device:hover {
+  color: var(--cms-text-strong, #111827);
+}
+
+.cms-live-preview-device[aria-pressed="true"] {
+  color: var(--cms-text-strong, #111827);
+  background: var(--cms-surface, #fff);
+  box-shadow: var(--cms-shadow-sm);
+}
+
+.cms-live-preview-error {
+  margin: 0;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.75rem;
+  color: var(--cms-warning-color);
+  background: var(--cms-warning-bg);
+  border: 1px solid var(--cms-warning-border);
+  border-radius: var(--cms-radius-base);
+  flex-shrink: 0;
+}
+
+.cms-live-preview-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--cms-border, #e5e7eb);
+  border-radius: var(--cms-radius-base);
+  background: var(--cms-surface-alt);
+}
+
+.cms-live-preview-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: none;
+  background: #fff;
+  transform-origin: top left;
+}
+
+.cms-live-preview-stage[data-device="tablet"] .cms-live-preview-frame,
+.cms-live-preview-stage[data-device="mobile"] .cms-live-preview-frame {
+  border-left: 1px solid var(--cms-border, #e5e7eb);
+  border-right: 1px solid var(--cms-border, #e5e7eb);
+}
+
+.cms-page-detail-layout .cms-page-detail-edit-toggle {
+  display: none;
+}
+
+/* Pantallas estrechas: la preview ocupa el cuerpo del modal y la edición es un panel que entra
+   desde la derecha, dentro del mismo <dialog> (DESIGN §1.8). Mismo corte que NARROW_SCREEN_QUERY
+   en client/live-preview.ts. */
 @media (max-width: 768px) {
   .cms-page-detail-layout {
-    grid-template-columns: 1fr;
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .cms-page-detail-col--blocks {
-    border-left: none;
-    padding-left: 0;
+  .cms-page-detail-col--preview {
+    grid-area: 1 / 1;
+  }
+
+  .cms-live-preview-toolbar {
+    display: none;
+  }
+
+  .cms-page-detail-col--edit {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    width: min(26rem, 100%);
+    padding: var(--cms-space-3) var(--cms-space-3) 4rem;
+    background: var(--cms-surface);
+    border-left: 1px solid var(--cms-border);
+    box-shadow: var(--cms-shadow-lg);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition:
+      transform var(--cms-drawer-duration) ease,
+      visibility 0s linear var(--cms-drawer-duration);
+  }
+
+  .cms-page-detail-layout--editing .cms-page-detail-col--edit {
+    transform: none;
+    visibility: visible;
+    transition:
+      transform var(--cms-drawer-duration) ease,
+      visibility 0s;
+  }
+
+  .cms-page-detail-layout .cms-page-detail-edit-toggle {
+    display: inline-flex;
+    position: absolute;
+    right: var(--cms-space-3);
+    bottom: var(--cms-space-3);
+    z-index: 3;
+    box-shadow: var(--cms-shadow-md);
   }
 }
 
@@ -3426,28 +3588,6 @@ Licensed under the Business Source License 1.1
   color: var(--cms-text-muted, #6b7280);
 }
 
-.cms-page-detail-layout {
-  gap: 1.15rem;
-}
-
-.cms-page-detail-col--info,
-.cms-page-detail-col--blocks {
-  padding: 0.4rem 0.2rem 0.2rem;
-}
-
-.cms-page-detail-col--blocks {
-  padding-left: 1.15rem;
-}
-
-.cms-page-detail-tab {
-  padding: 0.55rem 0.85rem;
-  border-radius: var(--cms-radius-base) var(--cms-radius-base) 0 0;
-}
-
-.cms-page-detail-tab--active {
-  background: color-mix(in srgb, var(--cms-primary, #333) 6%, #fff);
-}
-
 .cms-seo-image-preview {
   min-height: 8.5rem;
   border-radius: var(--cms-radius-base);
@@ -4173,10 +4313,6 @@ Licensed under the Business Source License 1.1
   padding: var(--cms-space-3);
 }
 
-.cms-page-detail-layout {
-  gap: var(--cms-space-6);
-}
-
 @media (max-width: 1080px) {
   .cms-dashboard-shell,
   .cms-settings-grid,
@@ -4208,7 +4344,7 @@ Licensed under the Business Source License 1.1
     max-width: none;
     max-height: calc(100vh - 1.6rem);
     transform: translateX(calc(-100% - 1rem));
-    transition: transform 180ms ease;
+    transition: transform var(--cms-drawer-duration) ease;
   }
 
   .cms-sidebar--open {
@@ -4224,7 +4360,7 @@ Licensed under the Business Source License 1.1
     background: rgba(15, 23, 42, 0.32);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 180ms ease;
+    transition: opacity var(--cms-drawer-duration) ease;
   }
 
   .cms-sidebar-overlay--visible {

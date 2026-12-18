@@ -58,9 +58,12 @@ async function openNewPageWithBlock(
   await modal.waitFor({ state: 'visible', timeout: 10_000 });
 
   const uniqueSuffix = Date.now();
+  // The editor opens on the Blocks tab; title and slug live under Info.
+  await page.locator('#page-detail-tab-info').click();
   await page.locator('#page-detail-title').fill(`E2E Upload ${uniqueSuffix}`);
   await page.locator('#page-detail-slug').fill(`/e2e-upload-${uniqueSuffix}`);
 
+  await page.locator('#page-detail-tab-blocks').click();
   await page.locator('#page-detail-blocks-add').click();
   const blockSelectModal = page.locator('#page-detail-block-select-modal');
   await blockSelectModal.waitFor({ state: 'visible', timeout: 10_000 });
@@ -149,12 +152,15 @@ test.describe('Admin panel', () => {
     const uniqueSuffix = Date.now();
     const uniqueTitle = `E2E Page ${uniqueSuffix}`;
     const uniqueSlug = `/e2e-test-${uniqueSuffix}`;
+    // The editor opens on the Blocks tab; title and slug live under Info.
+    await page.locator('#page-detail-tab-info').click();
     await page.locator('#page-detail-title').fill(uniqueTitle);
 
     // Fill in a slug
     await page.locator('#page-detail-slug').fill(uniqueSlug);
 
-    // Add a block — click "Añadir bloque" to open the block-type selector
+    // Add a block — back on the Blocks tab, open the block-type selector
+    await page.locator('#page-detail-tab-blocks').click();
     await page.locator('#page-detail-blocks-add').click();
 
     // The block-select modal dialog must open

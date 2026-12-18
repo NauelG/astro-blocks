@@ -66,6 +66,7 @@ The table below is **generated**. Run `npm run adr:index` after adding an ADR, o
 | [ADR-0040](./adr/0040-el-orden-del-backlog-es-una-cadena-de-blocked-by-no-las-etiquetas-p0-p3.md) | El orden del backlog es una cadena de `blocked_by`, no las etiquetas `P0`–`P3` | Accepted | 2026-09-07 |
 | [ADR-0041](./adr/0041-the-adr-corpus-is-written-in-english.md) | The ADR corpus is written in English, and translating one does not break its immutability | Accepted | 2026-09-08 |
 | [ADR-0042](./adr/0042-the-media-variant-cache-key-is-not-mtime-alone.md) | The media variant cache key is not mtime alone | Accepted | 2026-09-08 |
+| [ADR-0043](./adr/0043-live-preview-renders-through-an-authenticated-post-into-a-scriptless-iframe.md) | Live preview renders through an authenticated POST into a scriptless iframe | Proposed | 2026-12-15 |
 <!-- adr-index:end -->
 
 ---

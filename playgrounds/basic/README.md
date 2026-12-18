@@ -165,6 +165,41 @@ flow. This is the typical path when migrating content between environments.
 
 ---
 
+## Live Preview Demo
+
+> This walkthrough exercises the live preview of the page and global-block editors. The demo data
+> ships a draft page, **Borrador de ejemplo** (`/borrador`, `/en/draft`), that the public site does
+> not serve: `http://localhost:4321/borrador` answers 404.
+
+### Page editor
+
+1. Run `npm run dev:playground` and log in at `http://localhost:4321/cms`.
+2. Open **Pages** and click the pencil of **Borrador de ejemplo**. The editor opens on the
+   **Blocks** tab, and the right-hand column shows the page rendered by the playground's own
+   `Layout.astro`, header and footer global blocks included, although the page is a draft.
+3. Expand the **Hero** block and type in **Subtitle**. About half a second after you stop typing,
+   the preview shows the new text. Nothing is saved until you click **Save**.
+4. Click **Tablet** and then **Mobile** above the preview: the page re-renders at 768px and 375px.
+5. Click any link in the preview, such as the language switcher in the header: nothing navigates.
+6. Close the editor, switch the content language in the top bar to **EN** and open the page again:
+   the preview renders the English version (`/en/draft`).
+
+### Global-block editor
+
+1. Open **Global blocks** and click the pencil of **Header CTA** (`header-cta`).
+2. Type in **CTA Label**: the home page in the preview shows the new label in its header, while the
+   footer keeps its saved values.
+3. In **Show on**, pick **Borrador de ejemplo**: the same unsaved header now appears on the draft.
+4. Click **Cancel**: the stored header is unchanged, as `http://localhost:4321/` shows.
+
+### Narrow screens
+
+Narrow the browser below 768px (or use the device toolbar of the developer tools) and open either
+editor again. The preview fills the dialog and the device selector disappears; the **Edit** button
+slides the form in from the right, and **Show preview** slides it away.
+
+---
+
 ## Version Badge
 
 The version badge in `README.md` (root, line ~17) is bumped automatically by the `version`

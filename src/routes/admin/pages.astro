@@ -85,12 +85,21 @@ const t = createT(uiLocale);
     <form id="page-detail-form" class="cms-form cms-page-detail-form">
       <input type="hidden" id="page-detail-id" name="id" value="" />
       <div class="cms-page-detail-layout">
-        <div class="cms-page-detail-col cms-page-detail-col--info">
-          <div class="cms-page-detail-tabs" role="tablist" aria-label={t('pageEditor.tabInfo')}>
-            <button type="button" role="tab" aria-selected="true" id="page-detail-tab-info" aria-controls="page-detail-panel-info" class="cms-page-detail-tab cms-page-detail-tab--active">{t('pageEditor.tabInfo')}</button>
-            <button type="button" role="tab" aria-selected="false" id="page-detail-tab-seo" aria-controls="page-detail-panel-seo" class="cms-page-detail-tab">{t('pageEditor.tabSeo')}</button>
+        <button type="button" id="page-detail-edit-toggle" class="cms-btn cms-btn-primary cms-page-detail-edit-toggle" aria-controls="page-detail-edit-col" aria-expanded="false">{t('pageEditor.showEditor')}</button>
+        <div id="page-detail-edit-col" class="cms-page-detail-col cms-page-detail-col--edit">
+          <div class="cms-page-detail-tabs" role="tablist" aria-label={t('pageEditor.editorTabs')}>
+            <button type="button" role="tab" aria-selected="true" id="page-detail-tab-blocks" aria-controls="page-detail-panel-blocks" data-page-tab="blocks" class="cms-page-detail-tab cms-page-detail-tab--active">{t('pageEditor.blocks')}</button>
+            <button type="button" role="tab" aria-selected="false" id="page-detail-tab-info" aria-controls="page-detail-panel-info" data-page-tab="info" class="cms-page-detail-tab">{t('pageEditor.tabInfo')}</button>
+            <button type="button" role="tab" aria-selected="false" id="page-detail-tab-seo" aria-controls="page-detail-panel-seo" data-page-tab="seo" class="cms-page-detail-tab">{t('pageEditor.tabSeo')}</button>
           </div>
-          <div id="page-detail-panel-info" role="tabpanel" aria-labelledby="page-detail-tab-info" class="cms-page-detail-tabpanel cms-page-detail-tabpanel--active">
+          <div id="page-detail-panel-blocks" role="tabpanel" aria-labelledby="page-detail-tab-blocks" data-page-tabpanel="blocks" class="cms-page-detail-tabpanel cms-page-detail-tabpanel--active">
+            <div id="page-detail-blocks-section" class="cms-blocks-section">
+              <p id="page-detail-blocks-empty" class="cms-muted cms-blocks-empty">{t('pageEditor.noBlocks')}</p>
+              <ul id="page-detail-blocks-list" class="cms-blocks-list" aria-label={t('pageEditor.blocks')}></ul>
+              <button type="button" id="page-detail-blocks-add" class="cms-btn cms-btn-secondary">{t('pageEditor.addBlock')}</button>
+            </div>
+          </div>
+          <div id="page-detail-panel-info" role="tabpanel" aria-labelledby="page-detail-tab-info" data-page-tabpanel="info" class="cms-page-detail-tabpanel">
             <div class="cms-field">
               <label for="page-detail-title">{t('pageEditor.labelTitle')}</label>
               <input type="text" id="page-detail-title" name="title" required />
@@ -108,7 +117,7 @@ const t = createT(uiLocale);
               {t('pageEditor.seoHiddenHint')}
             </p>
           </div>
-          <div id="page-detail-panel-seo" role="tabpanel" aria-labelledby="page-detail-tab-seo" class="cms-page-detail-tabpanel">
+          <div id="page-detail-panel-seo" role="tabpanel" aria-labelledby="page-detail-tab-seo" data-page-tabpanel="seo" class="cms-page-detail-tabpanel">
           <div id="page-detail-seo-fields" class="cms-stack">
             <div class="cms-field">
               <label for="page-detail-seo-title">{t('pageEditor.labelSeoTitle')}</label>
@@ -144,14 +153,15 @@ const t = createT(uiLocale);
           </div>
           </div>
         </div>
-        <div class="cms-page-detail-col cms-page-detail-col--blocks">
-          <div class="cms-field">
-            <label>{t('pageEditor.blocks')}</label>
-            <div id="page-detail-blocks-section" class="cms-blocks-section">
-              <p id="page-detail-blocks-empty" class="cms-muted cms-blocks-empty">{t('pageEditor.noBlocks')}</p>
-              <ul id="page-detail-blocks-list" class="cms-blocks-list" aria-label={t('pageEditor.blocks')}></ul>
-              <button type="button" id="page-detail-blocks-add" class="cms-btn cms-btn-secondary">{t('pageEditor.addBlock')}</button>
-            </div>
+        <div class="cms-page-detail-col cms-page-detail-col--preview cms-live-preview">
+          <div class="cms-live-preview-toolbar" id="page-detail-preview-devices" role="group" aria-label={t('livePreview.devices')}>
+            <button type="button" class="cms-live-preview-device" data-preview-device="desktop" aria-pressed="true">{t('livePreview.desktop')}</button>
+            <button type="button" class="cms-live-preview-device" data-preview-device="tablet" aria-pressed="false">{t('livePreview.tablet')}</button>
+            <button type="button" class="cms-live-preview-device" data-preview-device="mobile" aria-pressed="false">{t('livePreview.mobile')}</button>
+          </div>
+          <p id="page-detail-preview-error" class="cms-live-preview-error cms-hidden" role="status">{t('livePreview.error')}</p>
+          <div id="page-detail-preview-stage" class="cms-live-preview-stage">
+            <iframe id="page-detail-preview-frame" class="cms-live-preview-frame" title={t('livePreview.frameTitle')} sandbox="allow-same-origin"></iframe>
           </div>
         </div>
       </div>
